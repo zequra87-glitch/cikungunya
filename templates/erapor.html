@@ -1,0 +1,2400 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <script>
+    // Jembatan otomatis google.script.run -> Flask /api/rpc/
+    window.google = window.google || {};
+    window.google.script = window.google.script || {};
+
+    function createRpcRunner_(successCb, failureCb) {
+      return new Proxy({}, {
+        get(_, prop) {
+          if (prop === 'withSuccessHandler') {
+            return function(cb) { return createRpcRunner_(cb, failureCb); };
+          }
+          if (prop === 'withFailureHandler') {
+            return function(cb) { return createRpcRunner_(successCb, cb); };
+          }
+          return function(...args) {
+            fetch(`/api/rpc/${String(prop)}`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ args })
+            })
+            .then(res => res.json())
+            .then(data => {
+              if (data && data.error) {
+                if (failureCb) failureCb(data.error);
+              } else if (successCb) {
+                successCb(data && data.result !== undefined ? data.result : data);
+              }
+            })
+            .catch(err => {
+              if (failureCb) failureCb(err);
+              else console.error('RPC Error:', err);
+            });
+          };
+        }
+      });
+    }
+
+    window.google.script.run = new Proxy({}, {
+      get(_, prop) {
+        return createRpcRunner_(null, null)[prop];
+      }
+    });
+  </script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>e-Rapor Siswa — SMPN 5 Satap Belimbing</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #065f46;
+      --primary-dark: #064e3b;
+      --primary-light: #ecfdf5;
+      --bg: #eef2f7;
+      --surface: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --radius: 12px;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.08);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; }
+    .hidden { display: none !important; }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand img { width: 42px; height: 42px; object-fit: contain; }
+    .brand h1 { font-size: 16px; font-weight: 800; color: var(--primary); }
+    .brand span { font-size: 12px; color: var(--muted); display: block; }
+
+    .toolbar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 14px; border-radius: 9px; font-size: 13px; font-weight: 600;
+      border: none; cursor: pointer; text-decoration: none; transition: all 0.15s;
+    }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-success { background: #16a34a; color: #fff; }
+    .btn-success:hover { background: #15803d; }
+    .btn-outline { background: #fff; border: 1.5px solid var(--border); color: var(--text); }
+    .btn-outline:hover { background: #f8fafc; }
+    .btn-sm { padding: 6px 11px; font-size: 12px; }
+    .cache-badge {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--primary-dark);
+      background: var(--primary-light);
+      border: 1px solid #a7f3d0;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .container { max-width: 1120px; margin: 20px auto; padding: 0 18px 36px; }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+    .panel-title { font-size: 15px; font-weight: 700; margin-bottom: 12px; color: var(--text); }
+
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+    .form-group label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+    .form-control {
+      width: 100%; padding: 8px 11px; border: 1.5px solid var(--border);
+      border-radius: 8px; font-size: 13px; background: #fff; color: var(--text);
+    }
+
+    .sign-config-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .ekskul-config-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .student-picker-bar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 10px; margin-bottom: 14px;
+    }
+
+    .paper-stage {
+      background: #cbd5e1;
+      padding: 20px;
+      border-radius: var(--radius);
+      overflow-x: auto;
+      counter-reset: sheet-num;
+    }
+
+    /* Pratinjau layar: tinggi fleksibel mengikuti isi, lebar mengikuti A4 (210mm) */
+    .report-sheet {
+      width: 210mm;
+      min-height: 297mm;
+      height: auto;
+      margin: 0 auto 24px auto;
+      background: #ffffff;
+      color: #000000;
+      padding: 13mm 15mm 14mm 15mm;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.16);
+      font-family: "Times New Roman", Times, serif;
+      font-size: 10.5pt;
+      line-height: 1.36;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      counter-increment: sheet-num;
+    }
+    .report-sheet:last-child {
+      margin-bottom: 0;
+    }
+    .report-sheet * { font-family: "Times New Roman", Times, serif; color: #000000; }
+
+    /* Tabel pembungkus sheet untuk mengulang header mini & footer di setiap lembar halaman */
+    table.sheet-print-frame {
+      width: 100%;
+      flex: 1;
+      border-collapse: collapse;
+      border: none;
+    }
+    table.sheet-print-frame > thead.sheet-continuation-head {
+      display: none;
+    }
+    table.sheet-print-frame > tfoot.sheet-continuation-foot {
+      display: table-footer-group;
+    }
+    table.sheet-print-frame > tbody > tr > td.sheet-frame-cell {
+      padding: 0;
+      border: none;
+      vertical-align: top;
+    }
+    table.sheet-print-frame > tfoot > tr > td.sheet-foot-cell {
+      padding: 10px 0 0 0;
+      border: none;
+      vertical-align: bottom;
+    }
+
+    .report-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* ================= FOOTER RAPOR (MENEMPEL DI BAWAH SETIAP LEMBAR) ================= */
+    .erapor-footer {
+      padding-top: 5px;
+      border-top: 1px solid #000000;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 8.5pt;
+      color: #000000;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    .erapor-footer-left {
+      font-style: italic;
+    }
+    .erapor-footer-right {
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .erapor-page-counter::after {
+      content: "Dokumen Rapor #" counter(sheet-num);
+    }
+
+    /* ================= KOP RAPOR (LOGO PEMDA KIRI & LOGO SEKOLAH KANAN) ================= */
+    .kop {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 3.5px double #000;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    .kop-logo-box {
+      width: 72px;
+      height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .kop-logo {
+      width: 68px;
+      height: 68px;
+      object-fit: contain;
+    }
+    .kop-text {
+      flex: 1;
+      text-align: center;
+    }
+    .kop-instansi { font-size: 11pt; font-weight: 700; letter-spacing: 0.4px; line-height: 1.22; }
+    .kop-dinas { font-size: 11.5pt; font-weight: 700; letter-spacing: 0.4px; line-height: 1.22; }
+    .kop-text h2 {
+      margin: 2px 0; font-size: 14pt; font-weight: 800;
+      text-transform: uppercase; letter-spacing: 0.5px; line-height: 1.18;
+    }
+    .kop-text p { margin: 1.5px 0 0; font-size: 8.5pt; font-style: italic; line-height: 1.25; }
+
+    .doc-heading {
+      text-align: center;
+      margin: 6px 0 10px;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    .doc-heading h3 {
+      font-size: 12.5pt; font-weight: 700; text-transform: uppercase;
+      text-decoration: underline; margin-bottom: 2px;
+    }
+    .doc-heading .sub { font-size: 10pt; font-weight: 700; }
+
+    .bio-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 10px;
+      font-size: 10pt;
+      line-height: 1.3;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    .bio-table td { padding: 2px 4px; vertical-align: top; }
+    .bio-label { width: 150px; font-weight: 700; }
+    .bio-sep { width: 12px; text-align: center; }
+    .bio-right-label { width: 130px; font-weight: 700; }
+
+    .section-label {
+      font-size: 10.5pt;
+      font-weight: 700;
+      margin: 10px 0 5px;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    /* Tabel Nilai Akademik: proporsional agar Kelompok A + awal Kelompok B mengisi halaman 1 secara seimbang */
+    table.grade-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 9.5pt;
+      line-height: 1.32;
+      margin-bottom: 10px;
+      page-break-inside: auto;
+      break-inside: auto;
+    }
+    table.grade-table thead {
+      display: table-header-group;
+    }
+    table.grade-table tr {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    table.grade-table th, table.grade-table td {
+      border: 1px solid #000;
+      padding: 4.5px 7px;
+      vertical-align: top;
+    }
+    table.grade-table th {
+      background: #f1f5f9;
+      font-weight: 700;
+      text-align: center;
+      padding: 5px 6px;
+    }
+    table.grade-table tr.group-header-row {
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+    table.grade-table tr.group-header-row td {
+      background: #f1f5f9;
+      font-weight: 700;
+      text-align: left;
+      padding: 4px 7px;
+    }
+
+    /* Blok utuh per bagian agar tidak terpotong janggal */
+    .report-block-keep {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    /* Tabel Ekstrakurikuler */
+    table.ekskul-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 9.5pt;
+      line-height: 1.3;
+      margin-bottom: 10px;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    table.ekskul-table th, table.ekskul-table td {
+      border: 1px solid #000;
+      padding: 4.5px 7px;
+      vertical-align: middle;
+    }
+    table.ekskul-table th {
+      background: #f1f5f9;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .att-box-table {
+      width: 60%;
+      border-collapse: collapse;
+      font-size: 9.5pt;
+      line-height: 1.3;
+      margin-bottom: 10px;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    .att-box-table th, .att-box-table td { border: 1px solid #000; padding: 4px 7px; }
+    .att-box-table th { background: #f1f5f9; text-align: left; }
+
+    .note-box {
+      border: 1px solid #000;
+      padding: 6px 9px;
+      min-height: 44px;
+      font-size: 9.5pt;
+      line-height: 1.34;
+      margin-bottom: 10px;
+      background: #fff;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    /* ================= TANDA TANGAN ================= */
+    .sign-section-wrap {
+      page-break-inside: avoid;
+      break-inside: avoid;
+      margin-top: 10px;
+      padding-bottom: 2px;
+    }
+    .sign-grid {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 20px;
+      font-size: 10pt;
+      line-height: 1.32;
+    }
+    .sign-col { width: 45%; }
+    .sign-space { height: 48px; }
+
+    .sign-bottom-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      margin-top: 12px;
+      margin-bottom: 2px;
+      font-size: 10pt;
+      line-height: 1.32;
+    }
+    .sign-headmaster-box {
+      width: 48%;
+      text-align: left;
+    }
+
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: #064e3b; color: #fff;
+      padding: 11px 16px; border-radius: 10px; font-size: 13px; z-index: 90;
+    }
+    .toast.error { background: var(--danger); }
+    .toast.success { background: var(--success); }
+
+    /* ================= PENGATURAN CETAK MULTI-LEMBAR KERTAS A4 ================= */
+    @page {
+      size: A4 portrait;
+      margin: 11mm 14mm 13mm 14mm;
+      @bottom-right {
+        content: "Halaman " counter(page) " dari " counter(pages);
+        font-family: "Times New Roman", Times, serif;
+        font-size: 8.5pt;
+        font-weight: bold;
+        color: #000000;
+      }
+    }
+
+    @media print {
+      *, *::before, *::after {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      html, body {
+        width: 100%;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #fff !important;
+      }
+      .topbar, .panel, .student-picker-bar, .toast, .no-print { display: none !important; }
+      .container { max-width: none; width: 100%; margin: 0; padding: 0; }
+      .paper-stage { background: #fff; padding: 0; border-radius: 0; overflow: visible; }
+      .kop { display: flex !important; }
+      .sign-bottom-row { display: flex !important; }
+
+      /* Tidak dikunci 1 halaman: mengalir bebas ke lembar A4 berikutnya jika konten panjang */
+      .report-sheet {
+        display: block !important;
+        width: 100%;
+        min-height: 0 !important;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+        page-break-inside: auto;
+        break-inside: auto;
+        page-break-after: always;
+        break-after: page;
+      }
+      .report-sheet:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+
+      /* Header mini otomatis di bagian atas halaman kedua dan seterusnya */
+      table.sheet-print-frame > thead.sheet-continuation-head {
+        display: table-header-group !important;
+      }
+      .mini-continuation-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        border-bottom: 1.5px solid #000000;
+        padding-bottom: 4px;
+        margin-bottom: 8px;
+        font-size: 9pt;
+        color: #000000;
+      }
+      .mini-continuation-left {
+        font-weight: 700;
+      }
+      .mini-continuation-right {
+        font-style: italic;
+        white-space: nowrap;
+      }
+      /* Menutupi header mini pada halaman pertama agar kop resmi tampil bersih */
+      .first-page-cover {
+        background: #ffffff;
+        margin-top: -27px;
+        padding-top: 2px;
+        position: relative;
+        z-index: 2;
+      }
+
+      /* Footer selalu menempel di dasar setiap halaman dan tidak pernah berdiri sendiri di halaman baru */
+      table.sheet-print-frame > tfoot.sheet-continuation-foot {
+        display: table-footer-group !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+        page-break-before: avoid !important;
+        break-before: avoid !important;
+      }
+      table.sheet-print-frame > tfoot > tr > td.sheet-foot-cell {
+        padding-top: 7px !important;
+      }
+      .erapor-footer {
+        display: flex !important;
+        padding-top: 5px;
+        border-top: 1px solid #000000;
+        font-size: 8.5pt;
+      }
+      .erapor-page-counter {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img id="topbarSchoolLogo" src="https://cdn.phototourl.com/member/2026-11-10-9f06c884-51a0-4ad0-adb4-08035b97218d.png" alt="Logo" />
+      <div>
+        <h1>E-RAPOR SISWA LISABEL</h1>
+        <span id="topbarSchoolName">SMP Negeri 5 Satap Belimbing</span>
+      </div>
+    </div>
+    <div class="toolbar-actions">
+      <span id="eraporCacheIndicator" class="cache-badge hidden">Cache aktif</span>
+      <button type="button" class="btn btn-outline btn-sm" onclick="loadAllReportData(true)">↻ Muat Ulang Data</button>
+      <button type="button" class="btn btn-outline btn-sm" onclick="backToPortal()">← Kembali ke Portal</button>
+      <button type="button" id="btnPrintSingle" class="btn btn-primary btn-sm" onclick="printCurrentStudent()">Cetak Rapor Siswa Ini</button>
+      <button type="button" id="btnPrintAll" class="btn btn-success btn-sm" onclick="printAllClassStudents()">Cetak Semua Siswa Kelas</button>
+      <button type="button" id="btnPerlengkapanErapor" class="btn btn-outline btn-sm" onclick="openPerlengkapanErapor()">Sampul & Biodata A4</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="panel">
+      <div class="panel-title">Filter & Pengaturan Cetak e-Rapor</div>
+      <div class="filter-grid">
+        <div class="form-group">
+          <label>Tahun Pelajaran</label>
+          <input type="text" id="fltAcademicYear" class="form-control" value="2026/2027" onchange="syncStateAndRender()" />
+        </div>
+        <div class="form-group">
+          <label>Semester</label>
+          <select id="fltSemester" class="form-control" onchange="syncStateAndRender()">
+            <option value="Ganjil">Ganjil</option>
+            <option value="Genap">Genap</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Kelas</label>
+          <select id="fltClass" class="form-control" onchange="onClassFilterChange(this.value)">
+            <option value="">-- Pilih Kelas --</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Peserta Didik</label>
+          <select id="fltStudent" class="form-control" onchange="onStudentFilterChange(this.value)">
+            <option value="">-- Pilih Siswa --</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Tanggal Cetak Rapor</label>
+          <input type="date" id="fltPrintDate" class="form-control" onchange="syncStateAndRender()" />
+        </div>
+      </div>
+
+      <div class="sign-config-grid">
+        <div class="form-group">
+          <label>Wali Kelas</label>
+          <input type="text" id="cfgHomeroomName" class="form-control" placeholder="Nama Wali Kelas" oninput="syncStateAndRender()" />
+        </div>
+        <div class="form-group">
+          <label>NIP Wali Kelas</label>
+          <input type="text" id="cfgHomeroomNip" class="form-control" placeholder="NIP Wali Kelas" oninput="syncStateAndRender()" />
+        </div>
+        <div class="form-group">
+          <label>Kepala Sekolah</label>
+          <input type="text" id="cfgHeadmasterName" class="form-control" placeholder="Nama Kepala Sekolah" oninput="syncStateAndRender()" />
+        </div>
+        <div class="form-group">
+          <label>NIP Kepala Sekolah</label>
+          <input type="text" id="cfgHeadmasterNip" class="form-control" placeholder="NIP Kepala Sekolah" oninput="syncStateAndRender()" />
+        </div>
+      </div>
+
+      <div class="ekskul-config-grid">
+        <div class="form-group">
+          <label>Predikat Pramuka (Opsional)</label>
+          <select id="cfgPramukaPredikat" class="form-control" onchange="syncStateAndRender()">
+            <option value="">-- Sesuai Data Tersimpan --</option>
+            <option value="Sangat Baik">Sangat Baik</option>
+            <option value="Baik">Baik</option>
+            <option value="Cukup">Cukup</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Keterangan Pramuka (Opsional)</label>
+          <input type="text" id="cfgPramukaDesc" class="form-control" placeholder="Kosongkan untuk pakai data tersimpan" oninput="syncStateAndRender()" />
+        </div>
+        <div class="form-group">
+          <label>Predikat Voly (Opsional)</label>
+          <select id="cfgVolyPredikat" class="form-control" onchange="syncStateAndRender()">
+            <option value="">-- Sesuai Data Tersimpan --</option>
+            <option value="Sangat Baik">Sangat Baik</option>
+            <option value="Baik">Baik</option>
+            <option value="Cukup">Cukup</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Keterangan Voly (Opsional)</label>
+          <input type="text" id="cfgVolyDesc" class="form-control" placeholder="Kosongkan untuk pakai data tersimpan" oninput="syncStateAndRender()" />
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-top:12px;">
+        <label>Catatan Wali Kelas (Opsional — override sementara jika diisi)</label>
+        <input type="text" id="cfgHomeroomNote" class="form-control" placeholder="Kosongkan untuk memakai Catatan Wali Kelas dari database" oninput="syncStateAndRender()" />
+      </div>
+    </section>
+
+    <div class="student-picker-bar">
+      <div id="studentSummaryInfo" style="font-size:13px;font-weight:600;color:var(--muted);">Menyiapkan aplikasi e-Rapor...</div>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="btn btn-outline btn-sm" onclick="stepStudent(-1)">← Siswa Sebelumnya</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="stepStudent(1)">Siswa Berikutnya →</button>
+      </div>
+    </div>
+
+    <section class="paper-stage">
+      <div id="printSheetsContainer"></div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const LISABEL_CONFIG = window.__LISABEL_CONFIG__ || {};
+    const LOGO_PEMDA_MELAWI_URL = 'https://upload.wikimedia.org/wikipedia/commons/thumb/4/4a/Lambang_Kabupaten_Melawi.png/240px-Lambang_Kabupaten_Melawi.png';
+    const LOGO_SEKOLAH_URL = 'https://cdn.phototourl.com/member/2026-11-10-9f06c884-51a0-4ad0-adb4-08035b97218d.png';
+
+    const AUTH_KEYS_ = ['lisabel_token', 'lms_token', 'lms_lisabel_token', 'sessionToken', 'token'];
+    const SHARED_CACHE_PREFIX = 'lisabel_shared_v1_';
+    const SERVER_VERSIONS_KEY = 'lisabel_server_versions_v1';
+
+    function setSummaryStatus_(text) {
+      const el = document.getElementById('studentSummaryInfo');
+      if (el) el.textContent = text;
+    }
+
+    function readSharedObject_(key) {
+      try {
+        const raw = localStorage.getItem(SHARED_CACHE_PREFIX + key) || sessionStorage.getItem(SHARED_CACHE_PREFIX + key);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        return (parsed && parsed.data && typeof parsed.data === 'object') ? parsed.data : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function writeSharedObject_(key, data) {
+      try {
+        const payload = JSON.stringify({ ts: Date.now(), data });
+        localStorage.setItem(SHARED_CACHE_PREFIX + key, payload);
+        sessionStorage.setItem(SHARED_CACHE_PREFIX + key, payload);
+      } catch (e) { }
+    }
+
+    function getSyncedLogos_() {
+      let cached = {};
+      try {
+        const raw = localStorage.getItem('lisabel_logo_settings') || sessionStorage.getItem('lisabel_logo_settings');
+        if (raw) cached = JSON.parse(raw) || {};
+      } catch (e) { }
+      const sharedInfo = readSharedObject_('school_info') || {};
+
+      return {
+        pemdaLogoUrl: String((S.settings && S.settings.pemdaLogoUrl) || sharedInfo.pemdaLogoUrl || cached.pemdaLogoUrl || LOGO_PEMDA_MELAWI_URL).trim(),
+        schoolLogoUrl: String((S.settings && S.settings.schoolLogoUrl) || sharedInfo.schoolLogoUrl || cached.schoolLogoUrl || LOGO_SEKOLAH_URL).trim()
+      };
+    }
+
+    function applyTopbarBranding_() {
+      const topbarLogo = document.getElementById('topbarSchoolLogo');
+      if (topbarLogo) {
+        topbarLogo.src = getSyncedLogos_().schoolLogoUrl;
+      }
+      const sharedInfo = readSharedObject_('school_info') || {};
+      const schoolName = String((S.settings && S.settings.schoolName) || sharedInfo.schoolName || '').trim();
+      const topbarSub = document.getElementById('topbarSchoolName');
+      if (topbarSub && schoolName) {
+        topbarSub.textContent = schoolName;
+      }
+    }
+
+    function getStoredToken_() {
+      for (let i = 0; i < AUTH_KEYS_.length; i++) {
+        const k = AUTH_KEYS_[i];
+        try {
+          const ls = localStorage.getItem(k);
+          if (ls && String(ls).trim()) return String(ls).trim();
+        } catch (e) { }
+        try {
+          const ss = sessionStorage.getItem(k);
+          if (ss && String(ss).trim()) return String(ss).trim();
+        } catch (e) { }
+      }
+      try {
+        if (window.name && window.name.indexOf('lisabel_tok:') === 0) {
+          return window.name.slice('lisabel_tok:'.length).trim();
+        }
+      } catch (e) { }
+      return '';
+    }
+
+    function setStoredToken_(val) {
+      const clean = String(val || '').trim();
+      if (clean) {
+        ['lisabel_token', 'lms_token', 'token'].forEach(k => {
+          try { localStorage.setItem(k, clean); } catch (e) { }
+          try { sessionStorage.setItem(k, clean); } catch (e) { }
+        });
+        try { window.name = 'lisabel_tok:' + clean; } catch (e) { }
+      } else {
+        AUTH_KEYS_.forEach(k => {
+          try { localStorage.removeItem(k); } catch (e) { }
+          try { sessionStorage.removeItem(k); } catch (e) { }
+        });
+        try {
+          if (window.name && window.name.indexOf('lisabel_tok:') === 0) window.name = '';
+        } catch (e) { }
+      }
+    }
+
+    function getUrlParam_(name) {
+      try {
+        const urlParams = new URLSearchParams(window.location.search || '');
+        if (urlParams.has(name)) return String(urlParams.get(name) || '').trim();
+      } catch (e) { }
+      try {
+        const hash = String(window.location.hash || '').replace(/^#/, '');
+        if (hash.includes('=')) {
+          const hashParams = new URLSearchParams(hash);
+          if (hashParams.has(name)) return String(hashParams.get(name) || '').trim();
+        }
+      } catch (e) { }
+      try {
+        const topSearch = window.top && window.top.location ? window.top.location.search : '';
+        const topParams = new URLSearchParams(topSearch || '');
+        if (topParams.has(name)) return String(topParams.get(name) || '').trim();
+      } catch (e) { }
+      return '';
+    }
+
+    const S = {
+      token: getStoredToken_(),
+      baseUrl: String(LISABEL_CONFIG.appUrl || '').trim(),
+      user: null,
+      classes: [],
+      subjects: [],
+      students: [],
+      teachers: [],
+      grades: [],
+      eraporRecords: [],
+      eraporNotes: [],
+      attendance: [],
+      settings: readSharedObject_('school_info') || {},
+      selectedClassId: '',
+      selectedStudentId: '',
+      printAllMode: false,
+      homeroomOverrideByClass: {},
+      urlParams: {}
+    };
+
+    /* ================= SHARED CACHE BUS (LINTAS HALAMAN / TAB LISABEL) ================= */
+    const LisabelCacheBus = (function createSharedCacheBus() {
+      const CHANNEL_NAME = 'lisabel_shared_cache_bus_v1';
+      const STORAGE_PREFIX = 'lisabel_bus_entry_v1_';
+      const EVENT_KEY = 'lisabel_bus_event_v1';
+      const DEFAULT_TTL_MS = 3 * 60 * 1000;
+      const memStore = new Map();
+      const listeners = new Set();
+      const sourceId = 'erapor_' + Math.random().toString(36).slice(2, 9);
+
+      let bc = null;
+      try {
+        if (typeof BroadcastChannel !== 'undefined') {
+          bc = new BroadcastChannel(CHANNEL_NAME);
+          bc.onmessage = function (ev) {
+            handleIncomingSignal_(ev && ev.data);
+          };
+        }
+      } catch (e) { }
+
+      function getUserScope_() {
+        const uid = S.user && S.user.id ? String(S.user.id).trim() : '';
+        const role = S.user && S.user.role ? String(S.user.role).trim() : '';
+        return (uid || role) ? `${role || 'user'}:${uid || 'session'}` : 'anon';
+      }
+
+      function buildScopedKey_(key) {
+        return `${getUserScope_()}::${String(key || '').trim()}`;
+      }
+
+      function readStorageEntry_(scopedKey) {
+        try {
+          const raw = sessionStorage.getItem(STORAGE_PREFIX + scopedKey) || localStorage.getItem(STORAGE_PREFIX + scopedKey);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== 'object') return null;
+          return parsed;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function writeStorageEntry_(scopedKey, entry) {
+        const serialized = JSON.stringify(entry);
+        try { sessionStorage.setItem(STORAGE_PREFIX + scopedKey, serialized); } catch (e) { }
+        try { localStorage.setItem(STORAGE_PREFIX + scopedKey, serialized); } catch (e) { }
+      }
+
+      function removeStorageEntry_(scopedKey) {
+        try { sessionStorage.removeItem(STORAGE_PREFIX + scopedKey); } catch (e) { }
+        try { localStorage.removeItem(STORAGE_PREFIX + scopedKey); } catch (e) { }
+      }
+
+      function emitBusEvent_(payload) {
+        const envelope = {
+          sender: sourceId,
+          scope: getUserScope_(),
+          at: Date.now(),
+          ...payload
+        };
+
+        try {
+          if (bc) bc.postMessage(envelope);
+        } catch (e) { }
+
+        try {
+          localStorage.setItem(EVENT_KEY, JSON.stringify(envelope));
+        } catch (e) { }
+
+        listeners.forEach(fn => {
+          try { fn(envelope); } catch (e) { }
+        });
+      }
+
+      function handleIncomingSignal_(msg) {
+        if (!msg || !msg.type || msg.sender === sourceId) return;
+        const currentScope = getUserScope_();
+        if (msg.scope && msg.scope !== currentScope && msg.type !== 'CLEAR_ALL') return;
+
+        if (msg.type === 'SET' && msg.scopedKey && msg.entry) {
+          memStore.set(msg.scopedKey, msg.entry);
+        } else if (msg.type === 'INVALIDATE' && Array.isArray(msg.keys)) {
+          msg.keys.forEach(k => {
+            const sk = buildScopedKey_(k);
+            memStore.delete(sk);
+            memStore.delete(k);
+            removeStorageEntry_(sk);
+          });
+        } else if (msg.type === 'CLEAR_ALL') {
+          memStore.clear();
+          [sessionStorage, localStorage].forEach(store => {
+            try {
+              Object.keys(store).forEach(k => {
+                if (k.startsWith(STORAGE_PREFIX)) store.removeItem(k);
+              });
+            } catch (e) { }
+          });
+        }
+
+        listeners.forEach(fn => {
+          try { fn(msg); } catch (e) { }
+        });
+      }
+
+      try {
+        window.addEventListener('storage', function (ev) {
+          if (ev.key === EVENT_KEY && ev.newValue) {
+            try {
+              handleIncomingSignal_(JSON.parse(ev.newValue));
+            } catch (e) { }
+          } else if (ev.key && ev.key.startsWith(STORAGE_PREFIX)) {
+            const sk = ev.key.slice(STORAGE_PREFIX.length);
+            if (!ev.newValue) {
+              memStore.delete(sk);
+            } else {
+              try {
+                memStore.set(sk, JSON.parse(ev.newValue));
+              } catch (e) { }
+            }
+          }
+        });
+      } catch (e) { }
+
+      function get(key, ttlMs = DEFAULT_TTL_MS) {
+        const now = Date.now();
+        const sk = buildScopedKey_(key);
+        let entry = memStore.get(sk);
+        if (!entry) {
+          entry = readStorageEntry_(sk);
+          if (entry) memStore.set(sk, entry);
+        }
+        if (!entry || !entry.ts) return null;
+        if ((now - Number(entry.ts)) >= Number(ttlMs || DEFAULT_TTL_MS)) {
+          return null;
+        }
+        return entry;
+      }
+
+      function has(key, ttlMs = DEFAULT_TTL_MS) {
+        return Boolean(get(key, ttlMs));
+      }
+
+      function set(key, data, meta = {}) {
+        const sk = buildScopedKey_(key);
+        const entry = {
+          key,
+          scope: getUserScope_(),
+          ts: Date.now(),
+          meta: meta || {},
+          data
+        };
+        memStore.set(sk, entry);
+        writeStorageEntry_(sk, entry);
+        emitBusEvent_({ type: 'SET', scopedKey: sk, key, entry });
+        return entry;
+      }
+
+      async function resolve(key, fetcherFn, options = {}) {
+        const forceRefresh = Boolean(options.forceRefresh);
+        const ttlMs = options.ttlMs || DEFAULT_TTL_MS;
+
+        if (!forceRefresh) {
+          const cached = get(key, ttlMs);
+          if (cached) {
+            return { data: cached.data, fromCache: true, ts: cached.ts };
+          }
+        }
+
+        const freshData = await fetcherFn();
+        const saved = set(key, freshData, options.meta || {});
+        return { data: freshData, fromCache: false, ts: saved.ts };
+      }
+
+      function invalidate(...keys) {
+        const cleanKeys = keys.flat().filter(Boolean);
+        cleanKeys.forEach(k => {
+          const sk = buildScopedKey_(k);
+          memStore.delete(sk);
+          memStore.delete(k);
+          removeStorageEntry_(sk);
+        });
+        emitBusEvent_({ type: 'INVALIDATE', keys: cleanKeys });
+      }
+
+      function clearAll() {
+        memStore.clear();
+        [sessionStorage, localStorage].forEach(store => {
+          try {
+            Object.keys(store).forEach(k => {
+              if (k.startsWith(STORAGE_PREFIX)) store.removeItem(k);
+            });
+          } catch (e) { }
+        });
+        emitBusEvent_({ type: 'CLEAR_ALL', keys: [] });
+      }
+
+      function subscribe(fn) {
+        if (typeof fn === 'function') listeners.add(fn);
+        return () => listeners.delete(fn);
+      }
+
+      return {
+        get,
+        has,
+        set,
+        resolve,
+        invalidate,
+        clearAll,
+        subscribe,
+        getScope: getUserScope_
+      };
+    })();
+
+    const ERAPOR_BUNDLE_KEY = 'EraporBundle_v1';
+    const HEADMASTER_CACHE_KEY = 'HeadmasterInfo_v1';
+
+    function getLocalServerVersions_() {
+      try {
+        const raw = localStorage.getItem(SERVER_VERSIONS_KEY) || sessionStorage.getItem(SERVER_VERSIONS_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function syncServerCacheVersions_(incomingVersions) {
+      if (!incomingVersions || typeof incomingVersions !== 'object') return false;
+      const current = getLocalServerVersions_();
+      let changed = false;
+
+      const watchedModules = new Set([
+        'Classes', 'classes',
+        'Subjects', 'subjects',
+        'Users', 'users',
+        'Grades', 'grades',
+        'Erapor', 'erapor',
+        'EraporNotes', 'eraporNotes',
+        'Attendance', 'attendance',
+        'Settings', 'settings'
+      ]);
+
+      let needBundleRefresh = false;
+
+      Object.keys(incomingVersions).forEach(mod => {
+        const srvTs = Number(incomingVersions[mod] || 0);
+        const locTs = Number(current[mod] || 0);
+        if (srvTs > locTs) {
+          current[mod] = srvTs;
+          changed = true;
+          if (watchedModules.has(mod)) {
+            needBundleRefresh = true;
+          }
+        }
+      });
+
+      if (changed) {
+        try {
+          const serialized = JSON.stringify(current);
+          localStorage.setItem(SERVER_VERSIONS_KEY, serialized);
+          sessionStorage.setItem(SERVER_VERSIONS_KEY, serialized);
+        } catch (e) { }
+        if (needBundleRefresh) {
+          LisabelCacheBus.invalidate(ERAPOR_BUNDLE_KEY, HEADMASTER_CACHE_KEY);
+        }
+      }
+      return needBundleRefresh;
+    }
+
+    function getHeadmasterInfoFromBus_() {
+      const hit = LisabelCacheBus.get(HEADMASTER_CACHE_KEY, 24 * 60 * 60 * 1000);
+      if (hit && hit.data && typeof hit.data === 'object') return hit.data;
+      try {
+        const raw = localStorage.getItem('lisabel_headmaster_info');
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          LisabelCacheBus.set(HEADMASTER_CACHE_KEY, parsed, { source: 'legacy_storage' });
+          return parsed;
+        }
+      } catch (e) { }
+      return null;
+    }
+
+    function setEraporCacheBadge_(fromCache) {
+      const badge = document.getElementById('eraporCacheIndicator');
+      if (!badge) return;
+      if (fromCache) {
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    LisabelCacheBus.subscribe(function (evt) {
+      if (!evt || !evt.type) return;
+      if (evt.type === 'INVALIDATE' && Array.isArray(evt.keys) && evt.keys.includes(ERAPOR_BUNDLE_KEY)) {
+        setEraporCacheBadge_(false);
+      } else if (evt.type === 'CLEAR_ALL') {
+        setEraporCacheBadge_(false);
+      }
+    });
+
+    window.addEventListener('storage', function (ev) {
+      if (ev.key === 'lisabel_shared_v1_versions' || ev.key === SERVER_VERSIONS_KEY) {
+        LisabelCacheBus.invalidate(ERAPOR_BUNDLE_KEY, HEADMASTER_CACHE_KEY);
+        if (S.user) {
+          loadAllReportData(true);
+        }
+      } else if (ev.key === 'lisabel_logo_settings' || ev.key === SHARED_CACHE_PREFIX + 'school_info') {
+        const sharedInfo = readSharedObject_('school_info');
+        if (sharedInfo) S.settings = Object.assign({}, S.settings, sharedInfo);
+        applyTopbarBranding_();
+        renderSheets();
+      } else if (ev.key === 'lisabel_token' && !ev.newValue && S.token) {
+        redirectLogin();
+      }
+    });
+
+    function toast(msg, type = '') {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.className = 'toast ' + type;
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3500);
+    }
+
+    function api(action, payload = {}) {
+      return new Promise((resolve, reject) => {
+        google.script.run
+          .withSuccessHandler(res => {
+            if (!res || !res.ok) {
+              if (res && res.code === 'SESSION_EXPIRED') redirectLogin();
+              reject(new Error((res && res.message) || 'Terjadi kesalahan.'));
+            } else {
+              if (res.cacheVersions) syncServerCacheVersions_(res.cacheVersions);
+              resolve(res.data);
+            }
+          })
+          .withFailureHandler(err => reject(new Error((err && err.message) || 'Gagal menghubungi server.')))
+          .apiRequest(S.token, action, payload);
+      });
+    }
+
+    function resolveExecBaseUrl_() {
+      const storedExec = readSharedObject_('exec_url');
+      const raw = String(
+        S.baseUrl ||
+        (window.__LISABEL_CONFIG__ && window.__LISABEL_CONFIG__.appUrl) ||
+        (typeof storedExec === 'string' ? storedExec : (storedExec && storedExec.url)) ||
+        ''
+      ).trim();
+      if (raw && /^https?:\/\//i.test(raw) && !/\/dev$/i.test(raw)) {
+        return raw.split('?')[0];
+      }
+      return '';
+    }
+
+    function navigateTopSafe_(targetUrl) {
+      try {
+        const a = document.createElement('a');
+        a.href = targetUrl;
+        a.target = '_top';
+        a.rel = 'noopener';
+        a.style.display = 'none';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        return true;
+      } catch (e) { }
+      try {
+        window.top.location.href = targetUrl;
+        return true;
+      } catch (e) { }
+      try {
+        window.location.href = targetUrl;
+        return true;
+      } catch (e) { }
+      return false;
+    }
+
+    function renderNavigationFallbackCard_(titleText, descText, btnLabel, targetUrl) {
+      const container = document.getElementById('printSheetsContainer');
+      if (!container) return;
+      container.innerHTML = `
+        <div style="background:#fff;max-width:480px;margin:24px auto;padding:26px;border-radius:12px;text-align:center;box-shadow:0 4px 20px rgba(0,0,0,0.08);">
+          <div style="font-size:16px;font-weight:800;color:var(--primary);margin-bottom:8px;">${esc(titleText)}</div>
+          <p style="font-size:13.5px;color:var(--muted);margin-bottom:16px;line-height:1.5;">${esc(descText)}</p>
+          <a href="${esc(targetUrl)}" target="_top" rel="noopener" class="btn btn-primary" style="width:100%;">${esc(btnLabel)}</a>
+        </div>
+      `;
+    }
+
+    function redirectLogin() {
+      LisabelCacheBus.clearAll();
+      setStoredToken_('');
+      S.token = '';
+      S.user = null;
+      setSummaryStatus_('Sesi login belum aktif atau telah berakhir.');
+
+      const performRedirect = (base) => {
+        const cleanBase = String(base || '').split('?')[0];
+        const loginUrl = cleanBase ? `${cleanBase}?page=index` : '?page=index';
+        renderNavigationFallbackCard_(
+          'Sesi Login Diperlukan',
+          'Silakan masuk kembali melalui halaman login portal LMS LISABEL:',
+          'Buka Halaman Login →',
+          loginUrl
+        );
+        if (/^https?:\/\//i.test(loginUrl)) {
+          navigateTopSafe_(loginUrl);
+        }
+      };
+
+      const knownBase = resolveExecBaseUrl_();
+      if (knownBase) {
+        S.baseUrl = knownBase;
+        performRedirect(knownBase);
+        return;
+      }
+
+      if (typeof google !== 'undefined' && google.script && google.script.run && google.script.run.getAppUrl) {
+        google.script.run
+          .withSuccessHandler(url => {
+            if (url && /^https?:\/\//i.test(url)) {
+              S.baseUrl = url;
+              writeSharedObject_('exec_url', { url });
+            }
+            performRedirect(S.baseUrl);
+          })
+          .withFailureHandler(() => performRedirect(''))
+          .getAppUrl();
+      } else {
+        performRedirect('');
+      }
+    }
+
+    function backToPortal() {
+      const role = S.user && S.user.role;
+      let targetPage = 'index';
+      if (role === 'teacher') targetPage = 'guru';
+      else if (role === 'student') targetPage = 'siswa';
+      const tok = S.token ? `&token=${encodeURIComponent(S.token)}` : '';
+
+      const goPortal = (base) => {
+        const cleanBase = String(base || '').split('?')[0];
+        const targetUrl = cleanBase ? `${cleanBase}?page=${targetPage}${tok}` : `?page=${targetPage}${tok}`;
+        renderNavigationFallbackCard_(
+          'Membuka Portal Utama...',
+          'Jika halaman portal tidak terbuka otomatis, silakan klik tombol di bawah ini:',
+          'Buka Portal Utama →',
+          targetUrl
+        );
+        if (/^https?:\/\//i.test(targetUrl)) {
+          navigateTopSafe_(targetUrl);
+        }
+      };
+
+      const knownBase = resolveExecBaseUrl_();
+      if (knownBase) {
+        S.baseUrl = knownBase;
+        goPortal(knownBase);
+        return;
+      }
+
+      if (typeof google !== 'undefined' && google.script && google.script.run && google.script.run.getAppUrl) {
+        google.script.run
+          .withSuccessHandler(url => {
+            if (url && /^https?:\/\//i.test(url)) {
+              S.baseUrl = url;
+              writeSharedObject_('exec_url', { url });
+            }
+            goPortal(S.baseUrl);
+          })
+          .withFailureHandler(() => goPortal(''))
+          .getAppUrl();
+      } else {
+        goPortal('');
+      }
+    }
+
+    function todayYMD() {
+      const d = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    }
+
+    function formatIndoDate(ymd) {
+      if (!ymd || !/^\d{4}-\d{2}-\d{2}$/.test(ymd)) return ymd || '-';
+      const months = [
+        'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+      ];
+      const [y, m, d] = ymd.split('-');
+      return `${Number(d)} ${months[Number(m) - 1] || m} ${y}`;
+    }
+
+    function formatBirthDate(val) {
+      if (!val) return '-';
+      const s = String(val).trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return formatIndoDate(s);
+      const d = new Date(s);
+      if (Number.isNaN(d.getTime())) return s;
+      const pad = n => String(n).padStart(2, '0');
+      return formatIndoDate(`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`);
+    }
+
+    function calcPredicate(score) {
+      if (score === '' || score === null || score === undefined || Number.isNaN(Number(score))) return '-';
+      const n = Number(score);
+      if (n >= 90) return 'A';
+      if (n >= 80) return 'B';
+      if (n >= 70) return 'C';
+      return 'D';
+    }
+
+    function normalizeId_(val) {
+      return String(val ?? '').trim();
+    }
+
+    function normalizeSemester_(val) {
+      const s = String(val ?? '').trim().toLowerCase();
+      if (s === 'genap' || s === '2' || s === 'semester 2') return 'genap';
+      if (s === 'ganjil' || s === '1' || s === 'semester 1') return 'ganjil';
+      return '';
+    }
+
+    function normalizeAcademicYear_(val) {
+      return String(val ?? '').trim().replace(/\s+/g, '');
+    }
+
+    /* ================= PENGELOMPOKAN & URUTAN MAPEL RAPOR (KELOMPOK A & B) ================= */
+    function resolveSubjectRaporMeta_(subj) {
+      const nameRaw = String((subj && subj.name) || '').trim();
+      const codeRaw = String((subj && subj.code) || '').trim().toLowerCase();
+      const low = nameRaw.toLowerCase();
+
+      const rules = [
+        { group: 'A', order: 1, match: () => low.includes('agama') || ['pai', 'pak', 'pabp', 'pab', 'pah', 'pakat', 'agama'].includes(codeRaw) },
+        { group: 'A', order: 2, match: () => low.includes('pancasila') || low.includes('pkn') || low.includes('ppkn') || ['pkn', 'ppkn', 'pendidikan pancasila'].includes(codeRaw) },
+        { group: 'A', order: 3, match: () => low.includes('bahasa indonesia') || ['bind', 'bin', 'b.indo', 'bi'].includes(codeRaw) },
+        { group: 'A', order: 4, match: () => low.includes('matematika') || ['mtk', 'mat'].includes(codeRaw) },
+        { group: 'A', order: 5, match: () => low.includes('pengetahuan alam') || low === 'ipa' || ['ipa'].includes(codeRaw) },
+        { group: 'A', order: 6, match: () => low.includes('pengetahuan sosial') || low === 'ips' || ['ips'].includes(codeRaw) },
+        { group: 'A', order: 7, match: () => low.includes('bahasa inggris') || ['bing', 'big', 'b.ing'].includes(codeRaw) },
+        { group: 'B', order: 1, match: () => low.includes('seni') || ['sbk', 'sbd', 'senbud'].includes(codeRaw) },
+        { group: 'B', order: 2, match: () => low.includes('jasmani') || low.includes('pjok') || low.includes('penjas') || ['pjok', 'penjas'].includes(codeRaw) },
+        { group: 'B', order: 3, match: () => low.includes('prakarya') || low.includes('informatika') || ['pkwu', 'prakarya', 'tik', 'inf'].includes(codeRaw) }
+      ];
+
+      const matched = rules.find(r => r.match());
+      const manualGroup = String((subj && subj.group) || '').trim().toUpperCase();
+      const manualOrder = Number(subj && subj.sortOrder);
+
+      return {
+        group: (manualGroup === 'A' || manualGroup === 'B') ? manualGroup : (matched ? matched.group : 'A'),
+        sortOrder: (Number.isFinite(manualOrder) && manualOrder > 0) ? manualOrder : (matched ? matched.order : 99)
+      };
+    }
+
+    function sortSubjectsForRapor_(subjectsList) {
+      return (subjectsList || [])
+        .map(s => {
+          const meta = resolveSubjectRaporMeta_(s);
+          return {
+            ...s,
+            raporGroup: meta.group,
+            raporSortOrder: meta.sortOrder
+          };
+        })
+        .sort((a, b) => {
+          const grpCmp = String(a.raporGroup).localeCompare(String(b.raporGroup));
+          if (grpCmp !== 0) return grpCmp;
+          if (a.raporSortOrder !== b.raporSortOrder) return a.raporSortOrder - b.raporSortOrder;
+          return String(a.name || '').localeCompare(String(b.name || ''), 'id');
+        });
+    }
+
+    function renderRaporSubjectRows(subjectRows) {
+      const list = Array.isArray(subjectRows) ? subjectRows : [];
+      const groups = [
+        { code: 'A', title: 'Kelompok A' },
+        { code: 'B', title: 'Kelompok B' }
+      ];
+
+      let html = '';
+
+      groups.forEach(grp => {
+        const items = list.filter(r => String(r.group || 'A').toUpperCase() === grp.code);
+        if (!items.length) return;
+
+        html += `
+          <tr class="group-header-row">
+            <td colspan="5">${esc(grp.title)}</td>
+          </tr>
+        `;
+
+        items.forEach((r, idx) => {
+          const noUrut = idx + 1;
+          html += `
+            <tr>
+              <td style="text-align:center;">${noUrut}</td>
+              <td><strong>${esc(r.subjectName)}</strong></td>
+              <td style="text-align:center;"><strong>${r.finalScore === '' ? '-' : esc(r.finalScore)}</strong></td>
+              <td style="text-align:center;"><strong>${esc(r.predicate)}</strong></td>
+              <td>${esc(r.description)}</td>
+            </tr>
+          `;
+        });
+      });
+
+      if (!html) {
+        html = `
+          <tr>
+            <td colspan="5" style="text-align:center;color:#64748b;">Belum ada mata pelajaran aktif untuk peserta didik ini.</td>
+          </tr>
+        `;
+      }
+
+      return html;
+    }
+
+    /* ================= FILTER PENDIDIKAN AGAMA SESUAI DATA SISWA ================= */
+    function normalizeReligion_(val) {
+      const low = String(val ?? '').trim().toLowerCase();
+      if (!low || low === '-') return '';
+      if (low === 'islam') return 'islam';
+      if (low === 'kristen' || low === 'kristen protestan' || low === 'protestan') return 'kristen';
+      if (low === 'katolik' || low === 'khatolik' || low === 'kristen katolik') return 'katolik';
+      if (low === 'hindu') return 'hindu';
+      if (low === 'buddha' || low === 'budha') return 'buddha';
+      if (low === 'khonghucu' || low === 'konghucu') return 'khonghucu';
+      return low;
+    }
+
+    function detectSubjectReligion_(subjectOrName) {
+      if (subjectOrName && typeof subjectOrName === 'object' && subjectOrName.religion) {
+        const explicitRel = normalizeReligion_(subjectOrName.religion);
+        if (explicitRel) return explicitRel;
+      }
+      const name = typeof subjectOrName === 'object' ? (subjectOrName.name || '') : subjectOrName;
+      const sub = String(name || '').trim().toLowerCase();
+      if (!/(^|\b)agama(\b|$)/i.test(sub)) return '';
+
+      if (sub.includes('islam')) return 'islam';
+      if (sub.includes('katolik') || sub.includes('khatolik')) return 'katolik';
+      if (sub.includes('kristen') || sub.includes('protestan')) return 'kristen';
+      if (sub.includes('hindu')) return 'hindu';
+      if (sub.includes('buddha') || sub.includes('budha')) return 'buddha';
+      if (sub.includes('khonghucu') || sub.includes('konghucu')) return 'khonghucu';
+      return '';
+    }
+
+    function isSubjectMatchStudentReligion_(subjectOrName, studentReligion) {
+      const subjectRel = detectSubjectReligion_(subjectOrName);
+      if (!subjectRel) return true;
+
+      const studentRel = normalizeReligion_(studentReligion);
+      if (!studentRel) return false;
+      return subjectRel === studentRel;
+    }
+
+    function startEraporSession_(token) {
+      if (token) {
+        S.token = token;
+        setStoredToken_(token);
+      }
+      if (!S.token) return redirectLogin();
+
+      setSummaryStatus_('Memverifikasi sesi pengguna...');
+
+      const handleBoot = async (res) => {
+        if (res && res.baseUrl && /^https?:\/\//i.test(res.baseUrl)) {
+          S.baseUrl = res.baseUrl;
+          writeSharedObject_('exec_url', { url: res.baseUrl });
+        }
+        if (!res || !res.ok || !res.user) return redirectLogin();
+
+        S.user = res.user;
+        if (res.schoolInfo && typeof res.schoolInfo === 'object') {
+          S.settings = Object.assign({}, S.settings, res.schoolInfo);
+          writeSharedObject_('school_info', S.settings);
+          applyTopbarBranding_();
+        }
+        const invalidated = res.cacheVersions ? syncServerCacheVersions_(res.cacheVersions) : false;
+        await loadAllReportData(invalidated);
+      };
+
+      google.script.run
+        .withSuccessHandler(res => {
+          const normalized = (res && res.user)
+            ? res
+            : (res && res.role ? { ok: true, user: res } : res);
+          handleBoot(normalized);
+        })
+        .withFailureHandler(() => redirectLogin())
+        .getCurrentUser(S.token);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      applyTopbarBranding_();
+      const dateEl = document.getElementById('fltPrintDate');
+      if (dateEl && !dateEl.value) dateEl.value = todayYMD();
+      setSummaryStatus_('Memeriksa parameter & token akses...');
+
+      let bootStarted = false;
+      const runOnce = (tok) => {
+        if (bootStarted) return;
+        bootStarted = true;
+        startEraporSession_(tok);
+      };
+
+      if (typeof google !== 'undefined' && google.script && google.script.url && google.script.url.getLocation) {
+        const fallbackTimer = setTimeout(() => {
+          runOnce(getUrlParam_('token') || getUrlParam_('t') || getStoredToken_());
+        }, 1200);
+
+        google.script.url.getLocation(loc => {
+          clearTimeout(fallbackTimer);
+          S.urlParams = (loc && loc.parameter) ? loc.parameter : {};
+          const urlToken = String(S.urlParams.token || S.urlParams.t || getUrlParam_('token') || '').trim();
+          runOnce(urlToken || getStoredToken_());
+        });
+      } else {
+        const urlToken = getUrlParam_('token') || getUrlParam_('t');
+        runOnce(urlToken || getStoredToken_());
+      }
+    });
+
+    function getParamAny_(key) {
+      if (S.urlParams && S.urlParams[key]) return String(S.urlParams[key]).trim();
+      return getUrlParam_(key);
+    }
+
+    async function loadAllReportData(forceRefresh = false) {
+      if (forceRefresh) {
+        LisabelCacheBus.invalidate(ERAPOR_BUNDLE_KEY);
+      }
+
+      if (forceRefresh || (!S.students.length && !LisabelCacheBus.has(ERAPOR_BUNDLE_KEY))) {
+        setSummaryStatus_('Memuat data kelas, peserta didik, mata pelajaran & nilai rapor...');
+      }
+
+      try {
+        const fetched = await LisabelCacheBus.resolve(
+          ERAPOR_BUNDLE_KEY,
+          async () => {
+            const [classes, rawSubjects, studentsRaw, teachersRaw, grades, eraporRecords, eraporNotes, attendance, settingsList, eraporSheetMeta] = await Promise.all([
+              api('list', { module: 'Classes', limit: 300 }).catch(() => []),
+              api('list', { module: 'Subjects', limit: 300 }).catch(() => []),
+              api('list', { module: 'Users', roleGroup: 'student', limit: 1000 }).catch(() => []),
+              api('list', { module: 'Users', roleGroup: 'teacher', limit: 300 }).catch(() => []),
+              api('list', { module: 'Grades', limit: 2000 }).catch(() => []),
+              api('list', { module: 'Erapor', limit: 3000 }).catch(() => []),
+              api('list', { module: 'EraporNotes', limit: 1000 }).catch(() => []),
+              api('list', { module: 'Attendance', limit: 3000 }).catch(() => []),
+              api('list', { module: 'Settings', limit: 100 }).catch(() => []),
+              api('getEraporSheet', {}).catch(() => null)
+            ]);
+
+            let students = Array.isArray(studentsRaw) ? studentsRaw : [];
+            let teachers = Array.isArray(teachersRaw) ? teachersRaw : [];
+
+            if (!students.length || !teachers.length) {
+              const allUsers = await api('list', { module: 'Users', limit: 1500 }).catch(() => []);
+              if (Array.isArray(allUsers) && allUsers.length) {
+                if (!students.length) {
+                  students = allUsers.filter(u => String(u.role || '').toLowerCase() === 'student');
+                }
+                if (!teachers.length) {
+                  teachers = allUsers.filter(u => String(u.role || '').toLowerCase() === 'teacher');
+                }
+              }
+            }
+
+            return {
+              classes: Array.isArray(classes) ? classes : [],
+              rawSubjects: Array.isArray(rawSubjects) ? rawSubjects : [],
+              students,
+              teachers,
+              grades: Array.isArray(grades) ? grades : [],
+              eraporRecords: Array.isArray(eraporRecords) ? eraporRecords : [],
+              eraporNotes: Array.isArray(eraporNotes) ? eraporNotes : [],
+              attendance: Array.isArray(attendance) ? attendance : [],
+              settingsList: Array.isArray(settingsList) ? settingsList : [],
+              eraporSheetMeta: eraporSheetMeta || null
+            };
+          },
+          { forceRefresh, meta: { page: 'erapor', school: 'SMPN 5 Satap Belimbing' } }
+        );
+
+        const bundle = fetched.data || {};
+        setEraporCacheBadge_(fetched.fromCache);
+
+        S.classes = bundle.classes || [];
+
+        const sheetSubjList = (bundle.eraporSheetMeta && Array.isArray(bundle.eraporSheetMeta.subjects))
+          ? bundle.eraporSheetMeta.subjects
+          : [];
+        const sheetSubjMap = {};
+        sheetSubjList.forEach((item, idx) => {
+          if (item && item.id) {
+            sheetSubjMap[normalizeId_(item.id)] = {
+              group: item.group || '',
+              sortOrder: Number(item.sortOrder) || (idx + 1)
+            };
+          }
+        });
+
+        const baseSubjects = (bundle.rawSubjects && bundle.rawSubjects.length)
+          ? bundle.rawSubjects
+          : sheetSubjList;
+
+        S.subjects = baseSubjects.map(sub => {
+          const metaFromSheet = sheetSubjMap[normalizeId_(sub.id)];
+          return {
+            ...sub,
+            group: (sub.group && String(sub.group).trim()) || (metaFromSheet && metaFromSheet.group) || '',
+            sortOrder: (sub.sortOrder !== '' && sub.sortOrder !== undefined && sub.sortOrder !== null)
+              ? sub.sortOrder
+              : (metaFromSheet ? metaFromSheet.sortOrder : '')
+          };
+        });
+
+        S.students = bundle.students || [];
+        S.teachers = bundle.teachers || [];
+        S.grades = bundle.grades || [];
+        S.eraporRecords = bundle.eraporRecords || [];
+        S.eraporNotes = bundle.eraporNotes || [];
+        S.attendance = bundle.attendance || [];
+
+        const smap = Object.assign({}, S.settings || {});
+        (bundle.settingsList || []).forEach(item => {
+          if (item && item.key !== undefined) smap[String(item.key)] = item.value;
+        });
+        S.settings = smap;
+        writeSharedObject_('school_info', smap);
+        try {
+          localStorage.setItem('lisabel_logo_settings', JSON.stringify({
+            pemdaLogoUrl: String(smap.pemdaLogoUrl || '').trim(),
+            schoolLogoUrl: String(smap.schoolLogoUrl || '').trim()
+          }));
+        } catch (e) { }
+        applyTopbarBranding_();
+
+        const storedHm = getHeadmasterInfoFromBus_();
+        const urlHmName = getParamAny_('hmName');
+        const urlHmNip = getParamAny_('hmNip');
+
+        const finalHmName = urlHmName
+          || (storedHm && storedHm.headmasterName)
+          || String(smap.headmasterName || '').trim();
+        const finalHmNip = urlHmNip
+          || (storedHm && storedHm.headmasterNip)
+          || String(smap.headmasterNip || '').trim();
+
+        if (finalHmName) document.getElementById('cfgHeadmasterName').value = finalHmName;
+        if (finalHmNip) document.getElementById('cfgHeadmasterNip').value = finalHmNip;
+
+        if (smap.academicYear) {
+          document.getElementById('fltAcademicYear').value = String(smap.academicYear).trim();
+        }
+        if (smap.semester && (smap.semester === 'Ganjil' || smap.semester === 'Genap')) {
+          document.getElementById('fltSemester').value = smap.semester;
+        }
+
+        const clsSel = document.getElementById('fltClass');
+        const activeClasses = S.classes
+          .filter(c => c.status !== 'inactive')
+          .sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'id'));
+
+        if (S.user && S.user.role === 'student') {
+          clsSel.disabled = true;
+          document.getElementById('fltStudent').disabled = true;
+          document.getElementById('btnPrintAll').classList.add('hidden');
+          const me = S.students.find(st => normalizeId_(st.id) === normalizeId_(S.user.id)) || S.user;
+          S.selectedClassId = normalizeId_(me.classId);
+          S.selectedStudentId = normalizeId_(me.id);
+          clsSel.innerHTML = activeClasses.map(c =>
+            `<option value="${esc(c.id)}" ${normalizeId_(c.id) === S.selectedClassId ? 'selected' : ''}>${esc(c.name)}</option>`
+          ).join('');
+          populateStudentDropdown(S.selectedClassId, S.selectedStudentId);
+        } else {
+          const urlClassId = getParamAny_('classId');
+          const urlStudentId = getParamAny_('studentId');
+
+          let matchedUrlStudent = null;
+          if (urlStudentId) {
+            matchedUrlStudent = S.students.find(st => normalizeId_(st.id) === normalizeId_(urlStudentId)) || null;
+          }
+
+          const initialClassId = (matchedUrlStudent && normalizeId_(matchedUrlStudent.classId))
+            || (urlClassId && activeClasses.some(c => normalizeId_(c.id) === normalizeId_(urlClassId)) ? normalizeId_(urlClassId) : '')
+            || (activeClasses[0] ? normalizeId_(activeClasses[0].id) : '');
+
+          S.selectedClassId = initialClassId;
+          clsSel.innerHTML = '<option value="">-- Pilih Kelas --</option>' +
+            activeClasses.map(c =>
+              `<option value="${esc(c.id)}" ${normalizeId_(c.id) === S.selectedClassId ? 'selected' : ''}>${esc(c.name)}</option>`
+            ).join('');
+          populateStudentDropdown(S.selectedClassId, matchedUrlStudent ? normalizeId_(matchedUrlStudent.id) : '');
+        }
+
+        applyHomeroomDefaultsForClass(S.selectedClassId);
+        renderSheets();
+        if (forceRefresh) {
+          toast('Data rapor berhasil diperbarui & disinkronkan lewat Shared Cache Bus.', 'success');
+        }
+      } catch (err) {
+        toast(err.message, 'error');
+        setSummaryStatus_('Gagal memuat data rapor: ' + err.message);
+      }
+    }
+
+    function populateStudentDropdown(classId, preferredStudentId = '') {
+      const stuSel = document.getElementById('fltStudent');
+      const list = S.students
+        .filter(st => st.status !== 'inactive')
+        .filter(st => !classId || normalizeId_(st.classId) === normalizeId_(classId))
+        .sort((a, b) => String(a.fullName || '').localeCompare(String(b.fullName || ''), 'id'));
+
+      if (!list.length) {
+        stuSel.innerHTML = '<option value="">-- Tidak ada siswa --</option>';
+        S.selectedStudentId = '';
+        return;
+      }
+
+      const validPreferred = preferredStudentId && list.some(st => normalizeId_(st.id) === normalizeId_(preferredStudentId));
+      S.selectedStudentId = validPreferred ? normalizeId_(preferredStudentId) : normalizeId_(list[0].id);
+
+      stuSel.innerHTML = list.map(st =>
+        `<option value="${esc(st.id)}" ${normalizeId_(st.id) === S.selectedStudentId ? 'selected' : ''}>${esc(st.fullName)} (${esc(st.username || '-')})</option>`
+      ).join('');
+    }
+
+    function applyHomeroomDefaultsForClass(classId) {
+      const cls = S.classes.find(c => normalizeId_(c.id) === normalizeId_(classId));
+      const cid = normalizeId_(classId);
+      if (S.homeroomOverrideByClass[cid]) {
+        document.getElementById('cfgHomeroomName').value = S.homeroomOverrideByClass[cid].name || '';
+        document.getElementById('cfgHomeroomNip').value = S.homeroomOverrideByClass[cid].nip || '';
+        return;
+      }
+
+      if (cls && cls.homeroomTeacherId) {
+        const t = S.teachers.find(u => normalizeId_(u.id) === normalizeId_(cls.homeroomTeacherId));
+        document.getElementById('cfgHomeroomName').value = t ? (t.fullName || '') : (cls.homeroomTeacherName || '');
+        document.getElementById('cfgHomeroomNip').value = t ? (t.nip || '') : '';
+      } else {
+        document.getElementById('cfgHomeroomName').value = cls && cls.homeroomTeacherName ? cls.homeroomTeacherName : '';
+        document.getElementById('cfgHomeroomNip').value = '';
+      }
+    }
+
+    function onClassFilterChange(classId) {
+      S.printAllMode = false;
+      S.selectedClassId = normalizeId_(classId);
+      populateStudentDropdown(S.selectedClassId);
+      applyHomeroomDefaultsForClass(S.selectedClassId);
+      renderSheets();
+    }
+
+    function onStudentFilterChange(studentId) {
+      S.printAllMode = false;
+      S.selectedStudentId = normalizeId_(studentId);
+      renderSheets();
+    }
+
+    function stepStudent(delta) {
+      if (S.user && S.user.role === 'student') return;
+      const stuSel = document.getElementById('fltStudent');
+      const options = Array.from(stuSel.options).map(o => o.value).filter(Boolean);
+      if (!options.length) return;
+      const curIdx = Math.max(0, options.indexOf(S.selectedStudentId));
+      const nextIdx = (curIdx + delta + options.length) % options.length;
+      S.printAllMode = false;
+      S.selectedStudentId = options[nextIdx];
+      stuSel.value = S.selectedStudentId;
+      renderSheets();
+    }
+
+    function syncStateAndRender() {
+      const cid = normalizeId_(S.selectedClassId);
+      if (cid) {
+        S.homeroomOverrideByClass[cid] = {
+          name: document.getElementById('cfgHomeroomName').value,
+          nip: document.getElementById('cfgHomeroomNip').value
+        };
+      }
+      renderSheets();
+    }
+
+    function getConfig() {
+      return {
+        academicYear: document.getElementById('fltAcademicYear').value.trim() || '2026/2027',
+        semester: document.getElementById('fltSemester').value || 'Ganjil',
+        printDate: document.getElementById('fltPrintDate').value || todayYMD(),
+        homeroomName: document.getElementById('cfgHomeroomName').value.trim(),
+        homeroomNip: document.getElementById('cfgHomeroomNip').value.trim(),
+        headmasterName: document.getElementById('cfgHeadmasterName').value.trim(),
+        headmasterNip: document.getElementById('cfgHeadmasterNip').value.trim(),
+        homeroomNote: document.getElementById('cfgHomeroomNote').value.trim(),
+        pramukaPredikat: document.getElementById('cfgPramukaPredikat').value.trim(),
+        pramukaDesc: document.getElementById('cfgPramukaDesc').value.trim(),
+        volyPredikat: document.getElementById('cfgVolyPredikat').value.trim(),
+        volyDesc: document.getElementById('cfgVolyDesc').value.trim()
+      };
+    }
+
+    function findTeacherEraporRecord_(studentId, subjectId, classId, cfg, subjectName = '', className = '') {
+      const sid = normalizeId_(studentId);
+      const subId = normalizeId_(subjectId);
+      const subNameLow = String(subjectName || '').trim().toLowerCase();
+      const cid = normalizeId_(classId);
+      const clsNameLow = String(className || '').trim().toLowerCase();
+      const targetYear = normalizeAcademicYear_(cfg.academicYear);
+      const targetSem = normalizeSemester_(cfg.semester);
+
+      const candidates = (S.eraporRecords || []).filter(r => {
+        if (!r || r.status === 'archived' || r.status === 'inactive') return false;
+        const rStudentId = normalizeId_(r.studentId || r.userId);
+        if (rStudentId !== sid) return false;
+
+        const rSubjectId = normalizeId_(r.subjectId || r.mapelId);
+        const rSubjectNameLow = String(r.subjectName || r.mapelName || '').trim().toLowerCase();
+        const subjectMatched = rSubjectId
+          ? (rSubjectId === subId)
+          : (Boolean(subNameLow) && rSubjectNameLow === subNameLow);
+        if (!subjectMatched) return false;
+
+        const rClassId = normalizeId_(r.classId || r.kelasId);
+        if (rClassId && cid && rClassId !== cid) {
+          if (!clsNameLow || rClassId.toLowerCase() !== clsNameLow) return false;
+        }
+
+        const rYear = normalizeAcademicYear_(r.academicYear || r.tahunAjaran || r.schoolYear);
+        if (rYear && targetYear && rYear !== targetYear) return false;
+
+        const rSem = normalizeSemester_(r.semester || r.smt);
+        if (rSem && targetSem && rSem !== targetSem) return false;
+
+        return true;
+      });
+
+      if (!candidates.length) return null;
+
+      candidates.sort((a, b) => {
+        const scoreMatch = item => {
+          let pts = 0;
+          if (normalizeAcademicYear_(item.academicYear || item.tahunAjaran || item.schoolYear) === targetYear) pts += 2;
+          if (normalizeSemester_(item.semester || item.smt) === targetSem) pts += 2;
+          const hasScore = item.finalScore !== '' && item.finalScore !== null && item.finalScore !== undefined;
+          const hasDesc = String(item.description ?? item.capaianKompetensi ?? item.deskripsi ?? '').trim() !== '';
+          if (hasScore) pts += 1;
+          if (hasDesc) pts += 1;
+          return pts;
+        };
+        return scoreMatch(b) - scoreMatch(a);
+      });
+
+      return candidates[0];
+    }
+
+    function findStudentHomeroomNoteRecord_(studentId, classId, cfg) {
+      const sid = normalizeId_(studentId);
+      const cid = normalizeId_(classId);
+      const targetYear = normalizeAcademicYear_(cfg.academicYear);
+      const targetSem = normalizeSemester_(cfg.semester);
+
+      return (S.eraporNotes || []).find(n => {
+        if (!n) return false;
+        if (normalizeId_(n.studentId) !== sid) return false;
+        const nClassId = normalizeId_(n.classId);
+        if (nClassId && cid && nClassId !== cid) return false;
+        const nYear = normalizeAcademicYear_(n.academicYear);
+        if (nYear && targetYear && nYear !== targetYear) return false;
+        const nSem = normalizeSemester_(n.semester);
+        if (nSem && targetSem && nSem !== targetSem) return false;
+        return true;
+      }) || null;
+    }
+
+    function buildStudentReportData(student, cfg) {
+      const resolvedStudent = (S.user && normalizeId_(S.user.id) === normalizeId_(student.id))
+        ? {
+            ...S.user,
+            ...student,
+            religion: student.religion || S.user.religion || ''
+          }
+        : student;
+
+      const sid = normalizeId_(resolvedStudent.id);
+      const cid = normalizeId_(resolvedStudent.classId || S.selectedClassId);
+      const cls = S.classes.find(c => normalizeId_(c.id) === cid) || {};
+      const resolvedClassName = cls.name || resolvedStudent.className || '-';
+
+      const filteredSubjects = S.subjects
+        .filter(sub => sub.status !== 'inactive')
+        .filter(sub => isSubjectMatchStudentReligion_(sub, resolvedStudent.religion));
+
+      const sortedSubjects = sortSubjectsForRapor_(filteredSubjects);
+
+      const subjectRows = sortedSubjects.map((sub, idx) => {
+        const subId = normalizeId_(sub.id);
+        const eraporRec = findTeacherEraporRecord_(sid, subId, cid, cfg, sub.name, resolvedClassName);
+
+        const gList = S.grades.filter(g =>
+          normalizeId_(g.studentId) === sid && normalizeId_(g.subjectId) === subId
+        );
+        let fallbackAvg = null;
+        if (gList.length) {
+          const sum = gList.reduce((acc, g) => {
+            const sc = Number(g.score);
+            const mx = Number(g.maxScore) || 100;
+            return acc + (Number.isNaN(sc) || mx <= 0 ? 0 : (sc / mx) * 100);
+          }, 0);
+          fallbackAvg = Math.round(sum / gList.length);
+        }
+
+        const rawFinalScore = eraporRec ? (eraporRec.finalScore ?? eraporRec.score ?? eraporRec.nilaiAkhir) : '';
+        const hasTeacherScore = rawFinalScore !== '' && rawFinalScore !== null && rawFinalScore !== undefined && !Number.isNaN(Number(rawFinalScore));
+
+        const finalScore = hasTeacherScore
+          ? Math.round(Number(rawFinalScore))
+          : (fallbackAvg !== null ? fallbackAvg : '');
+
+        const rawPredicate = eraporRec ? String(eraporRec.predicate ?? eraporRec.predikat ?? '').trim().toUpperCase() : '';
+        const predicate = ['A', 'B', 'C', 'D'].includes(rawPredicate)
+          ? rawPredicate
+          : calcPredicate(finalScore);
+
+        const teacherDesc = eraporRec
+          ? String(eraporRec.description ?? eraporRec.capaianKompetensi ?? eraporRec.deskripsi ?? '').trim()
+          : '';
+
+        let description = teacherDesc;
+        if (!description) {
+          if (finalScore === '') {
+            description = `Capaian kompetensi mata pelajaran ${sub.name} belum diinput pada sistem.`;
+          } else if (predicate === 'A') {
+            description = `Menunjukkan penguasaan yang sangat baik terhadap seluruh kompetensi pada mata pelajaran ${sub.name}.`;
+          } else if (predicate === 'B') {
+            description = `Menunjukkan penguasaan yang baik terhadap kompetensi pada mata pelajaran ${sub.name} dan siap melanjutkan materi berikutnya.`;
+          } else if (predicate === 'C') {
+            description = `Cukup menguasai kompetensi pada mata pelajaran ${sub.name}; perlu latihan tambahan untuk memperdalam pemahaman.`;
+          } else {
+            description = `Perlu bimbingan dan pendampingan lebih lanjut dalam menguasai kompetensi mata pelajaran ${sub.name}.`;
+          }
+        }
+
+        return {
+          no: idx + 1,
+          group: sub.raporGroup || 'A',
+          sortOrder: sub.raporSortOrder || (idx + 1),
+          subjectName: sub.name,
+          finalScore,
+          predicate,
+          description,
+          fromTeacherErapor: Boolean(eraporRec && (hasTeacherScore || teacherDesc))
+        };
+      });
+
+      const attRows = S.attendance.filter(a => normalizeId_(a.studentId) === sid);
+      const attSummary = { Sakit: 0, Izin: 0, Alpa: 0 };
+      attRows.forEach(a => {
+        if (a.status === 'Sakit') attSummary.Sakit++;
+        else if (a.status === 'Izin') attSummary.Izin++;
+        else if (a.status === 'Alpa') attSummary.Alpa++;
+      });
+
+      const noteRec = findStudentHomeroomNoteRecord_(sid, cid, cfg) || {};
+      const savedHomeroomNote = String(noteRec.homeroomNote || '').trim();
+
+      const ekskulRows = [
+        {
+          no: 1,
+          name: (cfg.pramukaPredikat || cfg.pramukaDesc || noteRec.pramukaPredikat || noteRec.pramukaDesc) ? 'Pramuka' : String(noteRec.ekskul1Name || '').trim(),
+          predikat: cfg.pramukaPredikat || String(noteRec.pramukaPredikat || noteRec.ekskul1Predikat || '').trim(),
+          keterangan: cfg.pramukaDesc || String(noteRec.pramukaDesc || noteRec.ekskul1Desc || '').trim()
+        },
+        {
+          no: 2,
+          name: (cfg.volyPredikat || cfg.volyDesc || noteRec.volyPredikat || noteRec.volyDesc) ? 'Voly' : String(noteRec.ekskul2Name || '').trim(),
+          predikat: cfg.volyPredikat || String(noteRec.volyPredikat || noteRec.ekskul2Predikat || '').trim(),
+          keterangan: cfg.volyDesc || String(noteRec.volyDesc || noteRec.ekskul2Desc || '').trim()
+        }
+      ];
+
+      return {
+        student: resolvedStudent,
+        className: resolvedClassName,
+        subjectRows,
+        ekskulRows,
+        attSummary,
+        savedHomeroomNote
+      };
+    }
+
+    function renderSingleSheetHtml(data, cfg, sheetIndex = 0, totalSheets = 1) {
+      const st = data.student;
+      const ttl = [st.birthPlace, formatBirthDate(st.birthDate)].filter(v => v && v !== '-').join(', ') || '-';
+      const cityName = String(S.settings.cityName || 'Belimbing').trim() || 'Belimbing';
+      const schoolName = String(S.settings.schoolName || 'SMP NEGERI 5 SATAP BELIMBING').trim() || 'SMP NEGERI 5 SATAP BELIMBING';
+      const schoolAddress = String(S.settings.schoolAddress || 'Jl. Lapter, Desa Balai Agas, Kecamatan Belimbing, Kabupaten Melawi, Kode Pos 79671').trim();
+      const schoolNpsn = String(S.settings.schoolNpsn || '30108108').trim();
+      const schoolEmail = String(S.settings.schoolEmail || 'smpn5satapbelimbing@gmail.com').trim();
+      const noteText = cfg.homeroomNote
+        || data.savedHomeroomNote
+        || 'Pertahankan semangat belajar, tingkatkan kemandirian, dan jaga sikap santun di lingkungan sekolah maupun rumah.';
+      const syncedLogos = getSyncedLogos_();
+      const logoPemdaUrl = syncedLogos.pemdaLogoUrl;
+      const logoSekolahUrl = syncedLogos.schoolLogoUrl;
+      const studentIdentity = [st.fullName || '-', st.username ? `NISN/ID: ${st.username}` : '', `Kelas ${data.className}`]
+        .filter(Boolean)
+        .join(' • ');
+
+      return `
+        <article class="report-sheet">
+          <div class="report-body">
+            <table class="sheet-print-frame">
+              <thead class="sheet-continuation-head">
+                <tr>
+                  <td>
+                    <div class="mini-continuation-bar">
+                      <div class="mini-continuation-left">
+                        Nama: ${esc(st.fullName || '-')} &nbsp;|&nbsp; NISN: ${esc(st.username || '-')} &nbsp;|&nbsp; Kelas: ${esc(data.className)}
+                      </div>
+                      <div class="mini-continuation-right">
+                        e-Rapor • TP ${esc(cfg.academicYear)} (${esc(cfg.semester)})
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="sheet-frame-cell">
+                    <div class="first-page-cover">
+                      <div class="kop">
+                        <div class="kop-logo-box">
+                          <img
+                            class="kop-logo"
+                            src="${esc(logoPemdaUrl)}"
+                            alt="Logo Pemda Kabupaten Melawi"
+                            onerror="this.style.visibility='hidden'"
+                          />
+                        </div>
+                        <div class="kop-text">
+                          <div class="kop-instansi">PEMERINTAH KABUPATEN MELAWI</div>
+                          <div class="kop-dinas">DINAS PENDIDIKAN DAN KEBUDAYAAN</div>
+                          <h2>${esc(schoolName)}</h2>
+                          <p>Alamat : ${esc(schoolAddress)}</p>
+                          <p>NSS / NPSN : 201131001005 / ${esc(schoolNpsn)} • E-mail : ${esc(schoolEmail)}</p>
+                        </div>
+                        <div class="kop-logo-box">
+                          <img
+                            class="kop-logo"
+                            src="${esc(logoSekolahUrl)}"
+                            alt="Logo SMPN 5 Satap Belimbing"
+                            onerror="this.style.visibility='hidden'"
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="doc-heading">
+                      <h3>LAPORAN HASIL BELAJAR PESERTA DIDIK (E-RAPOR)</h3>
+                      <div class="sub">Tahun Pelajaran ${esc(cfg.academicYear)} — Semester ${esc(cfg.semester)}</div>
+                    </div>
+
+                    <table class="bio-table">
+                      <tr>
+                        <td class="bio-label">Nama Peserta Didik</td>
+                        <td class="bio-sep">:</td>
+                        <td><strong>${esc(st.fullName || '-')}</strong></td>
+                        <td class="bio-right-label">Kelas</td>
+                        <td class="bio-sep">:</td>
+                        <td><strong>${esc(data.className)}</strong></td>
+                      </tr>
+                      <tr>
+                        <td class="bio-label">NISN</td>
+                        <td class="bio-sep">:</td>
+                        <td>${esc(st.username || '-')}</td>
+                        <td class="bio-right-label">Fase</td>
+                        <td class="bio-sep">:</td>
+                        <td>Fase D</td>
+                      </tr>
+                      <tr>
+                        <td class="bio-label">Tempat, Tgl. Lahir</td>
+                        <td class="bio-sep">:</td>
+                        <td>${esc(ttl)}</td>
+                        <td class="bio-right-label">Semester</td>
+                        <td class="bio-sep">:</td>
+                        <td>${esc(cfg.semester)}</td>
+                      </tr>
+                      <tr>
+                        <td class="bio-label">Jenis Kelamin</td>
+                        <td class="bio-sep">:</td>
+                        <td>${esc(st.gender || '-')}</td>
+                        <td class="bio-right-label">Tahun Pelajaran</td>
+                        <td class="bio-sep">:</td>
+                        <td>${esc(cfg.academicYear)}</td>
+                      </tr>
+                    </table>
+
+                    <div class="section-label">A. Nilai Akademik & Capaian Kompetensi</div>
+                    <table class="grade-table">
+                      <thead>
+                        <tr>
+                          <th style="width:36px;">No</th>
+                          <th style="width:175px;">Mata Pelajaran</th>
+                          <th style="width:64px;">Nilai Akhir</th>
+                          <th style="width:62px;">Predikat</th>
+                          <th>Deskripsi Capaian Kompetensi</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        ${renderRaporSubjectRows(data.subjectRows)}
+                      </tbody>
+                    </table>
+
+                    <div class="report-block-keep">
+                      <div class="section-label">B. Kegiatan Ekstrakurikuler</div>
+                      <table class="ekskul-table">
+                        <thead>
+                          <tr>
+                            <th style="width:36px;">No</th>
+                            <th style="width:195px;">Kegiatan Ekstrakurikuler</th>
+                            <th style="width:110px;">Predikat</th>
+                            <th>Keterangan</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          ${data.ekskulRows.map(ex => `
+                            <tr style="height:22px;">
+                              <td style="text-align:center;">${ex.no}</td>
+                              <td>${esc(ex.name)}</td>
+                              <td style="text-align:center;">${esc(ex.predikat)}</td>
+                              <td>${esc(ex.keterangan)}</td>
+                            </tr>
+                          `).join('')}
+                        </tbody>
+                      </table>
+                    </div>
+
+                    <div class="report-block-keep">
+                      <div class="section-label">C. Ketidakhadiran</div>
+                      <table class="att-box-table">
+                        <tr>
+                          <th>Sakit</th>
+                          <td style="text-align:center;width:70px;"><strong>${data.attSummary.Sakit}</strong> hari</td>
+                        </tr>
+                        <tr>
+                          <th>Izin</th>
+                          <td style="text-align:center;"><strong>${data.attSummary.Izin}</strong> hari</td>
+                        </tr>
+                        <tr>
+                          <th>Tanpa Keterangan (Alpa)</th>
+                          <td style="text-align:center;"><strong>${data.attSummary.Alpa}</strong> hari</td>
+                        </tr>
+                      </table>
+                    </div>
+
+                    <div class="report-block-keep">
+                      <div class="section-label">D. Catatan Wali Kelas</div>
+                      <div class="note-box">${esc(noteText)}</div>
+                    </div>
+
+                    <div class="sign-section-wrap">
+                      <div class="sign-grid">
+                        <div class="sign-col">
+                          <div>Mengetahui,</div>
+                          <div>Orang Tua / Wali Peserta Didik,</div>
+                          <div class="sign-space"></div>
+                          <div><strong><u>${esc(st.parentName || st.fatherName || st.motherName || '........................................')}</u></strong></div>
+                        </div>
+                        <div class="sign-col">
+                          <div>${esc(cityName)}, ${esc(formatIndoDate(cfg.printDate))}</div>
+                          <div>Wali Kelas,</div>
+                          <div class="sign-space"></div>
+                          <div><strong><u>${cfg.homeroomName ? esc(cfg.homeroomName) : '........................................'}</u></strong></div>
+                          <div>NIP. ${cfg.homeroomNip ? esc(cfg.homeroomNip) : '...................................'}</div>
+                        </div>
+                      </div>
+
+                      <div class="sign-bottom-row">
+                        <div class="sign-headmaster-box">
+                          <div>Mengetahui,</div>
+                          <div>Kepala ${esc(schoolName)}</div>
+                          <div class="sign-space"></div>
+                          <div><strong><u>${cfg.headmasterName ? esc(cfg.headmasterName) : '........................................'}</u></strong></div>
+                          <div>NIP. ${cfg.headmasterNip ? esc(cfg.headmasterNip) : '...................................'}</div>
+                        </div>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+              <tfoot class="sheet-continuation-foot">
+                <tr>
+                  <td class="sheet-foot-cell">
+                    <footer class="erapor-footer">
+                      <div class="erapor-footer-left">e-Rapor ${esc(schoolName)} — ${esc(studentIdentity)}</div>
+                      <div class="erapor-footer-right"><span class="erapor-page-counter"></span></div>
+                    </footer>
+                  </td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderSheets() {
+      const cfg = getConfig();
+      const container = document.getElementById('printSheetsContainer');
+      const infoEl = document.getElementById('studentSummaryInfo');
+
+      const classStudents = S.students
+        .filter(st => st.status !== 'inactive')
+        .filter(st => !S.selectedClassId || normalizeId_(st.classId) === normalizeId_(S.selectedClassId))
+        .sort((a, b) => String(a.fullName || '').localeCompare(String(b.fullName || ''), 'id'));
+
+      if (!classStudents.length) {
+        container.innerHTML = '<div style="background:#fff;padding:28px;border-radius:12px;text-align:center;color:#64748b;">Tidak ada data peserta didik untuk ditampilkan. Pastikan data Kelas dan Siswa sudah tersedia di database.</div>';
+        infoEl.textContent = '0 siswa ditemukan';
+        return;
+      }
+
+      const targets = S.printAllMode
+        ? classStudents
+        : [classStudents.find(st => normalizeId_(st.id) === normalizeId_(S.selectedStudentId)) || classStudents[0]];
+
+      const sampleReport = buildStudentReportData(targets[0], cfg);
+      const syncedCount = sampleReport.subjectRows.filter(r => r.fromTeacherErapor).length;
+      const relInfo = targets[0].religion ? ` • Agama: ${targets[0].religion}` : '';
+
+      container.innerHTML = targets
+        .map((st, idx) => renderSingleSheetHtml(buildStudentReportData(st, cfg), cfg, idx, targets.length))
+        .join('');
+      infoEl.textContent = S.printAllMode
+        ? `Mode Cetak Massal: ${targets.length} siswa di kelas ini (filter agama otomatis per siswa)`
+        : `Menampilkan rapor: ${targets[0].fullName} (1 dari ${classStudents.length} siswa kelas)${relInfo} • ${syncedCount} mapel dari e-Rapor Guru`;
+    }
+
+    function printCurrentStudent() {
+      S.printAllMode = false;
+      renderSheets();
+      setTimeout(() => window.print(), 120);
+    }
+
+    function printAllClassStudents() {
+      if (S.user && S.user.role === 'student') return;
+      S.printAllMode = true;
+      renderSheets();
+      setTimeout(() => window.print(), 150);
+    }
+
+    function getActiveStudentPayload_() {
+  const list = Array.isArray(S.students) ? S.students : [];
+  const activeId =
+    S.selectedStudentId ||
+    S.currentStudentId ||
+    (document.getElementById('studentSelect') && document.getElementById('studentSelect').value) ||
+    '';
+
+  const st =
+    list.find(item => String(item.id || item.nisn || item.nis || '') === String(activeId)) ||
+    list[0] ||
+    {};
+
+  return {
+    nama: st.nama || st.name || st.nama_lengkap || '',
+    nis: st.nis || st.no_induk || '',
+    nisn: st.nisn || '',
+    kelas: st.kelas || st.className || st.nama_kelas || '',
+    tempat_lahir: st.tempat_lahir || st.birthPlace || '',
+    tanggal_lahir: st.tanggal_lahir || st.birthDate || '',
+    jenis_kelamin: st.jenis_kelamin || st.gender || '',
+    agama: st.agama || st.religion || '',
+    sekolah_asal: st.sekolah_asal || st.prevSchool || '',
+    tanggal_diterima: st.tanggal_diterima || '',
+    nama_ayah: st.nama_ayah || st.fatherName || '',
+    nama_ibu: st.nama_ibu || st.motherName || '',
+    pekerjaan_ayah: st.pekerjaan_ayah || st.fatherJob || '',
+    pekerjaan_ibu: st.pekerjaan_ibu || st.motherJob || '',
+    alamat: st.alamat || st.address || '',
+    foto: st.foto || st.photoUrl || ''
+  };
+}
+function getNisnOnly_(st) {
+  return pickField_(st, [
+    'nisn', 'nisnSiswa', 'nisn_siswa', 'no_nisn', 'noNisn'
+  ], '');
+}
+
+function getNisOnly_(st) {
+  return pickField_(st, [
+    'nis', 'no_induk', 'noInduk', 'nisSiswa', 'nis_siswa', 'induk'
+  ], '');
+}
+
+function getNisnFromStudentOrRow_(st, namaTarget = '') {
+  // 1. Cek properti NISN langsung pada objek siswa
+  if (st && typeof st === 'object') {
+    const nisnKeys = ['nisn', 'NISN', 'nisnSiswa', 'nisn_siswa', 'no_nisn', 'noNisn'];
+    for (const k of nisnKeys) {
+      if (st[k] !== undefined && st[k] !== null && String(st[k]).trim() !== '') {
+        return String(st[k]).trim();
+      }
+    }
+    // 2. Jika properti nisn kosong, ambil dari username (karena di tabel sering diisi NISN / Username)
+    if (st.username !== undefined && st.username !== null && String(st.username).trim() !== '') {
+      return String(st.username).trim();
+    }
+  }
+
+  // 3. Cari baris tabel atau elemen di halaman erapor.html yang memuat nama siswa tersebut
+  const cleanName = String(namaTarget || '').trim().toLowerCase();
+  if (cleanName) {
+    const rows = document.querySelectorAll('table tr, .student-row, [data-student]');
+    for (const el of rows) {
+      const text = (el.innerText || '').trim();
+      if (text.toLowerCase().includes(cleanName)) {
+        // Tangkap deretan angka NISN (biasanya 8-12 digit) di baris yang sama
+        const match = text.match(/\b(\d{8,12})\b/);
+        if (match && match[1]) {
+          return match[1];
+        }
+      }
+    }
+  }
+
+  return '';
+}
+
+function openPerlengkapanErapor() {
+  const classesList = Array.isArray(S.classes) ? S.classes : [];
+  const rawStudentsList = Array.isArray(S.students) ? S.students : [];
+  const recordsList = Array.isArray(S.eraporRecords) ? S.eraporRecords : [];
+
+  const studentsList = rawStudentsList.map(st => {
+    const nm = String(st.nama || st.name || st.nama_lengkap || st.studentName || '').trim();
+    const rec = recordsList.find(r =>
+      String(r.studentId || r.id || '') === String(st.id || '') ||
+      (nm && String(r.nama || r.studentName || r.name || '').trim().toLowerCase() === nm.toLowerCase())
+    ) || {};
+
+    const merged = { ...rec, ...st };
+    const resolvedNisn =
+      getNisnFromStudentOrRow_(st, nm) ||
+      getNisnFromStudentOrRow_(rec, nm);
+
+    return {
+      ...merged,
+      nisn: resolvedNisn
+    };
+  });
+
+  const activeId =
+    S.selectedStudentId ||
+    S.currentStudentId ||
+    (document.getElementById('studentSelect') && document.getElementById('studentSelect').value) ||
+    '';
+
+  localStorage.setItem(
+    'LISABEL_PERLENGKAPAN_ERAPOR_BUNDLE',
+    JSON.stringify({
+      activeId: String(activeId || ''),
+      classes: classesList,
+      students: studentsList,
+      records: recordsList
+    })
+  );
+
+  window.open('/perlengkapan-erapor', '_blank');
+}
+
+    function esc(s) {
+      return String(s ?? '')
+        .replace(/&/g, '\x26amp;')
+        .replace(/</g, '\x26lt;')
+        .replace(/>/g, '\x26gt;')
+        .replace(/"/g, '\x26quot;')
+        .replace(/'/g, '\x26#39;');
+    }
+  </script>
+</body>
+</html>

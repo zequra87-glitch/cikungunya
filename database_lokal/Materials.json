@@ -1,0 +1,28 @@
+[
+  {
+    "id": "4dacdf84-2437-42ff-8ce9-ed1c5f882725",
+    "title": "dd",
+    "subjectId": "48cb3f35-27b3-477e-9e64-510b7c2b97df",
+    "classId": "1163ac5c-2022-43bc-a5bb-6a531c0ed5f5",
+    "description": "",
+    "contentUrl": "",
+    "fileId": "",
+    "published": "TRUE",
+    "createdBy": "a3f0610e-bac8-4d82-a965-69fd7647e5fc",
+    "createdAt": "2026-11-16 3:53:39",
+    "updatedAt": "2026-11-16 3:53:39"
+  },
+  {
+    "id": "c7a1ce41-748d-4c1f-870f-8ab4c0770e69",
+    "title": "keluarga awal kehidupan",
+    "subjectId": "e2f17ceb-2fda-48d0-a5b8-20a587f96d0e",
+    "classId": "1163ac5c-2022-43bc-a5bb-6a531c0ed5f5",
+    "description": "",
+    "contentUrl": "https://drive.google.com/file/d/1Ue7qZq97dTdZt7FKTCSM8u-FyfpjSIc8/view?usp=drivesdk",
+    "fileId": "1Ue7qZq97dTdZt7FKTCSM8u-FyfpjSIc8",
+    "published": "TRUE",
+    "createdBy": "a27bc163-0f7a-408b-8edd-78627885a6fa",
+    "createdAt": "2026-11-16 6:25:00",
+    "updatedAt": "2026-11-25 16:07:55"
+  }
+]
