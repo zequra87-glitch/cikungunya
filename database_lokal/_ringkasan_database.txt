@@ -1,0 +1,23 @@
+RINGKASAN DATABASE LMS LISABEL
+Waktu Tarik   : 2026-12-02 23:26:45
+Spreadsheet   : SimpleEdu LMS Database (1PhYGnu5iKlaN3PZERBx_mLRyDYKqTeSCuf_qmB7jocg)
+Total Tab     : 18
+========================================================================
+- Tab "Users": 85 baris data | Kolom: ['id', 'username', 'fullName', 'email', 'role', 'classId', 'majorId', 'passwordSalt', 'passwordHash', 'status', 'createdAt', 'updatedAt', 'gender', 'birthPlace', 'birthDate', 'religion', 'entryYear', 'fatherName', 'motherName', 'address', 'nip', 'photoUrl']
+- Tab "Data_PPDB": 0 baris data | Kolom: ['Timestamp', 'No_Pendaftaran', 'Nama_Lengkap', 'NISN', 'Jenis_Kelamin', 'Tempat_Lahir', 'Tanggal_Lahir', 'Asal_Sekolah', 'Jalur_Pendaftaran', 'Alamat_Lengkap', 'Status_Verifikasi', 'Kolom 1', 'Kolom 2', 'Nama_Ayah', 'Nama_Ibu', 'Link_Ijazah', 'Link_KK', 'Link_KTP_Ortu']
+- Tab "EraporNotes": 7 baris data | Kolom: ['id', 'academicYear', 'semester', 'classId', 'studentId', 'homeroomNote', 'extracurricularJson', 'promotionStatus', 'updatedBy', 'createdAt', 'updatedAt']
+- Tab "Erapor": 48 baris data | Kolom: ['id', 'academicYear', 'semester', 'classId', 'subjectId', 'studentId', 'finalScore', 'predicate', 'description', 'createdBy', 'createdAt', 'updatedAt']
+- Tab "TeacherMappings": 39 baris data | Kolom: ['id', 'teacherId', 'classId', 'subjectId', 'academicYear', 'status', 'createdAt', 'updatedAt']
+- Tab "Majors": 0 baris data | Kolom: ['id', 'name', 'code', 'status', 'createdAt', 'updatedAt']
+- Tab "Classes": 3 baris data | Kolom: ['id', 'name', 'majorId', 'homeroomTeacherId', 'academicYear', 'status', 'createdAt', 'updatedAt']
+- Tab "Subjects": 13 baris data | Kolom: ['id', 'name', 'code', 'group', 'sortOrder', 'description', 'status', 'createdAt', 'updatedAt']
+- Tab "Materials": 2 baris data | Kolom: ['id', 'title', 'subjectId', 'classId', 'description', 'contentUrl', 'fileId', 'published', 'createdBy', 'createdAt', 'updatedAt']
+- Tab "Assignments": 0 baris data | Kolom: ['id', 'title', 'subjectId', 'classId', 'description', 'dueDate', 'attachmentUrl', 'status', 'createdBy', 'createdAt', 'updatedAt']
+- Tab "Submissions": 0 baris data | Kolom: ['id', 'assignmentId', 'studentId', 'textAnswer', 'fileUrl', 'submittedAt', 'score', 'feedback', 'status']
+- Tab "Quizzes": 6 baris data | Kolom: ['id', 'title', 'subjectId', 'classId', 'description', 'startAt', 'endAt', 'durationMinutes', 'published', 'createdBy', 'createdAt', 'updatedAt', 'archivedAt']
+- Tab "QuizQuestions": 16 baris data | Kolom: ['id', 'quizId', 'question', 'type', 'optionsJson', 'answerKey', 'points', 'sortOrder', 'createdAt', 'updatedAt']
+- Tab "QuizAttempts": 5 baris data | Kolom: ['id', 'quizId', 'studentId', 'answersJson', 'score', 'startedAt', 'submittedAt', 'status']
+- Tab "Attendance": 169 baris data | Kolom: ['id', 'date', 'classId', 'subjectId', 'studentId', 'status', 'note', 'createdBy', 'createdAt', 'updatedAt', 'archivedAt']
+- Tab "Grades": 2 baris data | Kolom: ['id', 'studentId', 'classId', 'subjectId', 'assignmentId', 'quizId', 'score', 'maxScore', 'notes', 'createdBy', 'createdAt', 'updatedAt']
+- Tab "Settings": 9 baris data | Kolom: ['key', 'value', 'updatedAt']
+- Tab "AuditLogs": 1208 baris data | Kolom: ['id', 'timestamp', 'userId', 'username', 'action', 'entity', 'entityId', 'details']

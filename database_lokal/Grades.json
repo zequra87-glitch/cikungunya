@@ -1,0 +1,30 @@
+[
+  {
+    "id": "bf9b2a02-c998-49f2-97c3-8c196c7f3eb5",
+    "studentId": "388a33b6-38de-4624-8b93-624f09c0f165",
+    "classId": "1163ac5c-2022-43bc-a5bb-6a531c0ed5f5",
+    "subjectId": "4359cce8-3e02-406e-911c-baad95a7ce30",
+    "assignmentId": "",
+    "quizId": "",
+    "score": "80",
+    "maxScore": "100",
+    "notes": "",
+    "createdBy": "c5543bf9-17e0-4f4b-8bff-f10b401324aa",
+    "createdAt": "2026-11-20 16:39:34",
+    "updatedAt": "2026-11-20 16:39:34"
+  },
+  {
+    "id": "5b58a4d8-5b5c-44b6-a6c4-81c349734fda",
+    "studentId": "9397db9e-c8b8-4b2e-aa63-b765b5c7f148",
+    "classId": "1163ac5c-2022-43bc-a5bb-6a531c0ed5f5",
+    "subjectId": "d5a2010b-4b6f-4be9-bc75-03eb96e566b0",
+    "assignmentId": "",
+    "quizId": "",
+    "score": "75",
+    "maxScore": "100",
+    "notes": "",
+    "createdBy": "20f0340a-5559-4994-9a9d-2d27d09376c3",
+    "createdAt": "2026-11-20 16:40:27",
+    "updatedAt": "2026-11-20 16:40:27"
+  }
+]

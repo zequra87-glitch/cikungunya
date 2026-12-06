@@ -1,0 +1,392 @@
+[
+  {
+    "id": "25cea138-298e-45a7-a31f-277c311eb897",
+    "teacherId": "cf897094-eda4-4b75-a538-458e23fd3371",
+    "classId": "1163ac5c-2022-43bc-a5bb-6a531c0ed5f5",
+    "subjectId": "74858178-072b-40d3-8a1c-ead1ae28a981",
+    "academicYear": "2026/2027",
+    "status": "active",
+    "createdAt": "2026-11-18 12:02:43",
+    "updatedAt": "2026-11-23 17:51:33"
+  },
+  {
+    "id": "79b706f7-11b6-45ab-8c5c-bb6eb1ff1d06",
+    "teacherId": "cf897094-eda4-4b75-a538-458e23fd3371",
+    "classId": "a52dbf4c-a4c4-456e-a453-7cf66ce75fa8",
+    "subjectId": "fd53f05b-1ae3-43ba-887b-65e12574ff90",
+    "academicYear": "2026/2027",
+    "status": "active",
+    "createdAt": "2026-11-18 12:03:43",
+    "updatedAt": "2026-11-23 17:51:55"
+  },
+  {
+    "id": "51a21e60-af72-42fd-8a21-0ba7dc574fba",
+    "teacherId": "cf897094-eda4-4b75-a538-458e23fd3371",
+    "classId": "ce7aec23-d735-41be-a620-572c6325f539",
+    "subjectId": "74858178-072b-40d3-8a1c-ead1ae28a981",
+    "academicYear": "2026/2027",
+    "status": "active",
+    "createdAt": "2026-11-18 12:04:06",
+    "updatedAt": "2026-11-23 17:50:58"
+  },
+  {
+    "id": "3b56214d-1766-4a67-843d-96c8db08a591",
+    "teacherId": "c5543bf9-17e0-4f4b-8bff-f10b401324aa",
+    "classId": "1163ac5c-2022-43bc-a5bb-6a531c0ed5f5",
+    "subjectId": "d5d4af09-fe48-4f5a-b546-757a64e9ee22",
+    "academicYear": "2026/2027",
+    "status": "active",
+    "createdAt": "2026-11-18 12:04:33",
+    "updatedAt": "2026-11-23 17:40:18"
+  },
+  {
+    "id": "8639835e-1dd3-4282-88ee-b47bed53c0f9",
+    "teacherId": "f371df74-7b5a-4b39-a15a-bdf6329a7c6b",
+    "classId": "1163ac5c-2022-43bc-a5bb-6a531c0ed5f5",
+    "subjectId": "76c59209-117a-4149-b247-b9bf774902e6",
+    "academicYear": "2026/2027",
+    "status": "active",
+    "createdAt": "2026-11-18 12:04:59",
+    "updatedAt": "2026-11-23 17:44:21"
+  },
+  {
+    "id": "356f5fd8-cd90-49eb-9f94-d85e4b55f546",
+    "teacherId": "20f0340a-5559-4994-9a9d-2d27d09376c3",
+    "classId": "1163ac5c-2022-43bc-a5bb-6a531c0ed5f5",
+    "subjectId": "fd36f80b-7534-4cf8-98cb-f8b932de740a",
+    "academicYear": "2026/2027",
+    "status": "active",
+    "createdAt": "2026-11-18 12:05:20",
+    "updatedAt": "2026-11-23 17:50:02"
+  },
+  {
+    "id": "00c188c9-a061-4664-9113-25c8ab4cff37",
+    "teacherId": "6f36cf6c-7e7f-45be-a812-f1b5ba9d647b",
+    "classId": "1163ac5c-2022-43bc-a5bb-6a531c0ed5f5",
+    "subjectId": "059f1b17-5e2f-4d61-b452-b635bd029b4c",
+    "academicYear": "2026/2027",
+    "status": "active",
+    "createdAt": "2026-11-18 12:05:58",
+    "updatedAt": "2026-11-23 17:48:25"
+  },
+  {
+    "id": "8f5fa454-cb20-40c1-832a-3dfb82344e7b",
+    "teacherId": "a27bc163-0f7a-408b-8edd-78627885a6fa",
+    "classId": "1163ac5c-2022-43bc-a5bb-6a531c0ed5f5",
+    "subjectId": "e2f17ceb-2fda-48d0-a5b8-20a587f96d0e",
+    "academicYear": "2026/2027",
+    "status": "active",
+    "createdAt": "2026-11-18 12:06:27",
+    "updatedAt": "2026-11-23 17:41:48"
+  },
+  {
+    "id": "04bcb7f7-36d0-474e-96dc-3c999822ac61",
+    "teacherId": "f657f4e3-07ec-4831-ba1a-f8abb73c76c2",
+    "classId": "1163ac5c-2022-43bc-a5bb-6a531c0ed5f5",
+    "subjectId": "3caa8929-c75b-40d9-a11c-a08b5f9ff79e",
+    "academicYear": "2026/2027",
+    "status": "active",
+    "createdAt": "2026-11-18 12:06:45",
+    "updatedAt": "2026-11-23 17:53:17"
+  },
+  {
+    "id": "989e5968-d29b-419e-899b-840e5d2bd21f",
+    "teacherId": "f371df74-7b5a-4b39-a15a-bdf6329a7c6b",
+    "classId": "1163ac5c-2022-43bc-a5bb-6a531c0ed5f5",
+    "subjectId": "0948cef9-c47a-4c80-818f-4b0540d30618",
+    "academicYear": "2026/2027",
+    "status": "active",
+    "createdAt": "2026-11-18 12:07:06",
+    "updatedAt": "2026-11-23 17:43:44"
+  },
+  {
+    "id": "243bbefe-bda4-45a9-8dd4-deb321d1dde0",
+    "teacherId": "6f36cf6c-7e7f-45be-a812-f1b5ba9d647b",
+    "classId": "1163ac5c-2022-43bc-a5bb-6a531c0ed5f5",
+    "subjectId": "3ecf3b61-6457-4acc-bc46-282d2914e85d",
+    "academicYear": "2026/2027",
+    "status": "active",
+    "createdAt": "2026-11-18 12:08:20",
+    "updatedAt": "2026-11-23 17:47:38"
+  },
+  {
+    "id": "82de1ba9-3a9c-4664-8fe5-cb1ea5332f81",
+    "teacherId": "c5543bf9-17e0-4f4b-8bff-f10b401324aa",
+    "classId": "a52dbf4c-a4c4-456e-a453-7cf66ce75fa8",
+    "subjectId": "d5d4af09-fe48-4f5a-b546-757a64e9ee22",
+    "academicYear": "2026/2027",
+    "status": "active",
+    "createdAt": "2026-11-18 16:03:15",
+    "updatedAt": "2026-11-23 17:41:17"
+  },
+  {
+    "id": "a855d026-25a0-48c4-8a2e-dbfd9f43b830",
+    "teacherId": "c5543bf9-17e0-4f4b-8bff-f10b401324aa",
+    "classId": "ce7aec23-d735-41be-a620-572c6325f539",
+    "subjectId": "d5d4af09-fe48-4f5a-b546-757a64e9ee22",
+    "academicYear": "2026/2027",
+    "status": "active",
+    "createdAt": "2026-11-18 16:03:41",
+    "updatedAt": "2026-11-23 17:39:36"
+  },
+  {
+    "id": "41ebdfac-02b4-4559-a8d0-55ba21883bd0",
+    "teacherId": "c5543bf9-17e0-4f4b-8bff-f10b401324aa",
+    "classId": "1163ac5c-2022-43bc-a5bb-6a531c0ed5f5",
+    "subjectId": "be8836cf-e435-48e4-aa77-6befa8bc2cd9",
+    "academicYear": "2026/2027",
+    "status": "active",
+    "createdAt": "2026-11-18 16:04:03",
+    "updatedAt": "2026-11-23 17:39:52"
+  },
+  {
+    "id": "d09b6f5a-23e7-4731-bb2e-52068a5e0c67",
+    "teacherId": "c5543bf9-17e0-4f4b-8bff-f10b401324aa",
+    "classId": "a52dbf4c-a4c4-456e-a453-7cf66ce75fa8",
+    "subjectId": "be8836cf-e435-48e4-aa77-6befa8bc2cd9",
+    "academicYear": "2026/2027",
+    "status": "active",
+    "createdAt": "2026-11-18 16:04:24",
+    "updatedAt": "2026-11-23 17:41:01"
+  },
+  {
+    "id": "6e699984-59b3-43da-8222-667af81aa2a9",
+    "teacherId": "c5543bf9-17e0-4f4b-8bff-f10b401324aa",
+    "classId": "ce7aec23-d735-41be-a620-572c6325f539",
+    "subjectId": "be8836cf-e435-48e4-aa77-6befa8bc2cd9",
+    "academicYear": "2026/2027",
+    "status": "active",
+    "createdAt": "2026-11-18 16:04:45",
+    "updatedAt": "2026-11-23 17:38:50"
+  },
+  {
+    "id": "69d33d26-2a32-4d27-b291-a74ce5f05c93",
+    "teacherId": "f371df74-7b5a-4b39-a15a-bdf6329a7c6b",
+    "classId": "ce7aec23-d735-41be-a620-572c6325f539",
+    "subjectId": "ed4eb45d-5de8-4add-94b6-c394f5afd67d",
+    "academicYear": "2026/2027",
+    "status": "active",
+    "createdAt": "2026-11-18 16:06:25",
+    "updatedAt": "2026-11-23 17:42:26"
+  },
+  {
+    "id": "058d64cf-a58c-4112-bff7-014de115ce8d",
+    "teacherId": "f371df74-7b5a-4b39-a15a-bdf6329a7c6b",
+    "classId": "a52dbf4c-a4c4-456e-a453-7cf66ce75fa8",
+    "subjectId": "0948cef9-c47a-4c80-818f-4b0540d30618",
+    "academicYear": "2026/2027",
+    "status": "active",
+    "createdAt": "2026-11-18 16:06:59",
+    "updatedAt": "2026-11-23 17:44:43"
+  },
+  {
+    "id": "4cca1656-c34c-4256-a63e-afa4d8f761c6",
+    "teacherId": "f371df74-7b5a-4b39-a15a-bdf6329a7c6b",
+    "classId": "a52dbf4c-a4c4-456e-a453-7cf66ce75fa8",
+    "subjectId": "ed4eb45d-5de8-4add-94b6-c394f5afd67d",
+    "academicYear": "2026/2027",
+    "status": "active",
+    "createdAt": "2026-11-18 16:08:12",
+    "updatedAt": "2026-11-23 17:46:38"
+  },
+  {
+    "id": "c602e741-dc83-4754-8962-e841c01b1a26",
+    "teacherId": "f371df74-7b5a-4b39-a15a-bdf6329a7c6b",
+    "classId": "ce7aec23-d735-41be-a620-572c6325f539",
+    "subjectId": "0948cef9-c47a-4c80-818f-4b0540d30618",
+    "academicYear": "2026/2027",
+    "status": "active",
+    "createdAt": "2026-11-18 16:08:45",
+    "updatedAt": "2026-11-23 17:43:26"
+  },
+  {
+    "id": "908ecca1-8d7b-4c22-b490-ff0568280509",
+    "teacherId": "f657f4e3-07ec-4831-ba1a-f8abb73c76c2",
+    "classId": "ce7aec23-d735-41be-a620-572c6325f539",
+    "subjectId": "3caa8929-c75b-40d9-a11c-a08b5f9ff79e",
+    "academicYear": "2026/2027",
+    "status": "active",
+    "createdAt": "2026-11-18 16:09:42",
+    "updatedAt": "2026-11-23 17:52:58"
+  },
+  {
+    "id": "4b20ce24-b17d-485f-8d6b-dc465dc9efc0",
+    "teacherId": "f657f4e3-07ec-4831-ba1a-f8abb73c76c2",
+    "classId": "a52dbf4c-a4c4-456e-a453-7cf66ce75fa8",
+    "subjectId": "3caa8929-c75b-40d9-a11c-a08b5f9ff79e",
+    "academicYear": "2026/2027",
+    "status": "active",
+    "createdAt": "2026-11-18 16:10:08",
+    "updatedAt": "2026-11-23 17:53:34"
+  },
+  {
+    "id": "791ad531-4409-459c-a2ea-1d7687e3875d",
+    "teacherId": "a27bc163-0f7a-408b-8edd-78627885a6fa",
+    "classId": "a52dbf4c-a4c4-456e-a453-7cf66ce75fa8",
+    "subjectId": "e2f17ceb-2fda-48d0-a5b8-20a587f96d0e",
+    "academicYear": "2026/2027",
+    "status": "active",
+    "createdAt": "2026-11-18 16:11:02",
+    "updatedAt": "2026-11-23 17:42:03"
+  },
+  {
+    "id": "c22b28fd-963a-4cd2-96f1-437d2016496b",
+    "teacherId": "a27bc163-0f7a-408b-8edd-78627885a6fa",
+    "classId": "ce7aec23-d735-41be-a620-572c6325f539",
+    "subjectId": "e2f17ceb-2fda-48d0-a5b8-20a587f96d0e",
+    "academicYear": "2026/2027",
+    "status": "active",
+    "createdAt": "2026-11-18 16:11:27",
+    "updatedAt": "2026-11-23 17:41:33"
+  },
+  {
+    "id": "40c863be-9de9-4098-917b-9ee502b343bd",
+    "teacherId": "6f36cf6c-7e7f-45be-a812-f1b5ba9d647b",
+    "classId": "a52dbf4c-a4c4-456e-a453-7cf66ce75fa8",
+    "subjectId": "3ecf3b61-6457-4acc-bc46-282d2914e85d",
+    "academicYear": "2026/2027",
+    "status": "active",
+    "createdAt": "2026-11-18 16:12:16",
+    "updatedAt": "2026-11-23 17:48:49"
+  },
+  {
+    "id": "b0c4fe6b-1ace-4302-bcd8-29d68f00eee5",
+    "teacherId": "6f36cf6c-7e7f-45be-a812-f1b5ba9d647b",
+    "classId": "ce7aec23-d735-41be-a620-572c6325f539",
+    "subjectId": "059f1b17-5e2f-4d61-b452-b635bd029b4c",
+    "academicYear": "2026/2027",
+    "status": "active",
+    "createdAt": "2026-11-18 16:12:45",
+    "updatedAt": "2026-11-23 17:47:19"
+  },
+  {
+    "id": "9850fb27-bf9b-4b5b-9b7b-76aaa7934a3e",
+    "teacherId": "6f36cf6c-7e7f-45be-a812-f1b5ba9d647b",
+    "classId": "ce7aec23-d735-41be-a620-572c6325f539",
+    "subjectId": "3ecf3b61-6457-4acc-bc46-282d2914e85d",
+    "academicYear": "2026/2027",
+    "status": "active",
+    "createdAt": "2026-11-18 16:14:39",
+    "updatedAt": "2026-11-23 17:46:58"
+  },
+  {
+    "id": "6f49a9fb-e474-417c-919a-8fd0c1e3a431",
+    "teacherId": "6f36cf6c-7e7f-45be-a812-f1b5ba9d647b",
+    "classId": "a52dbf4c-a4c4-456e-a453-7cf66ce75fa8",
+    "subjectId": "059f1b17-5e2f-4d61-b452-b635bd029b4c",
+    "academicYear": "2026/2027",
+    "status": "active",
+    "createdAt": "2026-11-18 16:15:01",
+    "updatedAt": "2026-11-23 17:47:57"
+  },
+  {
+    "id": "400ba587-5df0-402c-972b-518d6abec963",
+    "teacherId": "cf897094-eda4-4b75-a538-458e23fd3371",
+    "classId": "ce7aec23-d735-41be-a620-572c6325f539",
+    "subjectId": "fd53f05b-1ae3-43ba-887b-65e12574ff90",
+    "academicYear": "2026/2027",
+    "status": "active",
+    "createdAt": "2026-11-18 16:15:29",
+    "updatedAt": "2026-11-23 17:51:16"
+  },
+  {
+    "id": "333f7229-6696-448d-8020-c4f15a867b23",
+    "teacherId": "cf897094-eda4-4b75-a538-458e23fd3371",
+    "classId": "a52dbf4c-a4c4-456e-a453-7cf66ce75fa8",
+    "subjectId": "74858178-072b-40d3-8a1c-ead1ae28a981",
+    "academicYear": "2026/2027",
+    "status": "active",
+    "createdAt": "2026-11-18 16:15:55",
+    "updatedAt": "2026-11-23 17:52:14"
+  },
+  {
+    "id": "23927ddc-7f15-4896-a7c6-ae9702b43edb",
+    "teacherId": "cf897094-eda4-4b75-a538-458e23fd3371",
+    "classId": "1163ac5c-2022-43bc-a5bb-6a531c0ed5f5",
+    "subjectId": "fd53f05b-1ae3-43ba-887b-65e12574ff90",
+    "academicYear": "2026/2027",
+    "status": "active",
+    "createdAt": "2026-11-18 16:16:24",
+    "updatedAt": "2026-11-23 17:52:36"
+  },
+  {
+    "id": "a1f4707b-0a65-49c2-8776-814d619e4e5d",
+    "teacherId": "20f0340a-5559-4994-9a9d-2d27d09376c3",
+    "classId": "a52dbf4c-a4c4-456e-a453-7cf66ce75fa8",
+    "subjectId": "fd36f80b-7534-4cf8-98cb-f8b932de740a",
+    "academicYear": "2026/2027",
+    "status": "active",
+    "createdAt": "2026-11-18 16:16:56",
+    "updatedAt": "2026-11-23 17:50:38"
+  },
+  {
+    "id": "ad447af2-9dd5-4598-966b-ca0f4e3c1988",
+    "teacherId": "20f0340a-5559-4994-9a9d-2d27d09376c3",
+    "classId": "ce7aec23-d735-41be-a620-572c6325f539",
+    "subjectId": "fd36f80b-7534-4cf8-98cb-f8b932de740a",
+    "academicYear": "2026/2027",
+    "status": "active",
+    "createdAt": "2026-11-18 16:17:25",
+    "updatedAt": "2026-11-23 17:49:29"
+  },
+  {
+    "id": "a4eea8b3-6c67-45bd-b4e8-0e54e4602db4",
+    "teacherId": "20f0340a-5559-4994-9a9d-2d27d09376c3",
+    "classId": "1163ac5c-2022-43bc-a5bb-6a531c0ed5f5",
+    "subjectId": "4dab3449-ad1a-44b5-a747-86e1f1a2bfa4",
+    "academicYear": "2026/2027",
+    "status": "active",
+    "createdAt": "2026-11-18 16:17:57",
+    "updatedAt": "2026-11-23 17:49:46"
+  },
+  {
+    "id": "03d8c886-1423-4d9f-b087-d52c63d56180",
+    "teacherId": "20f0340a-5559-4994-9a9d-2d27d09376c3",
+    "classId": "ce7aec23-d735-41be-a620-572c6325f539",
+    "subjectId": "4dab3449-ad1a-44b5-a747-86e1f1a2bfa4",
+    "academicYear": "2026/2027",
+    "status": "active",
+    "createdAt": "2026-11-18 16:18:18",
+    "updatedAt": "2026-11-23 17:49:09"
+  },
+  {
+    "id": "a1ec8582-7e90-4c72-aa20-f427dff65caf",
+    "teacherId": "20f0340a-5559-4994-9a9d-2d27d09376c3",
+    "classId": "a52dbf4c-a4c4-456e-a453-7cf66ce75fa8",
+    "subjectId": "4dab3449-ad1a-44b5-a747-86e1f1a2bfa4",
+    "academicYear": "2026/2027",
+    "status": "active",
+    "createdAt": "2026-11-18 16:19:18",
+    "updatedAt": "2026-11-23 17:50:21"
+  },
+  {
+    "id": "0bc12f7c-658a-4d3b-8e86-42e007623aef",
+    "teacherId": "f371df74-7b5a-4b39-a15a-bdf6329a7c6b",
+    "classId": "1163ac5c-2022-43bc-a5bb-6a531c0ed5f5",
+    "subjectId": "ed4eb45d-5de8-4add-94b6-c394f5afd67d",
+    "academicYear": "2026/2027",
+    "status": "active",
+    "createdAt": "2026-11-23 17:15:47",
+    "updatedAt": "2026-11-23 17:44:01"
+  },
+  {
+    "id": "91ca81cb-588d-4990-9df2-99d2bc2dbceb",
+    "teacherId": "f371df74-7b5a-4b39-a15a-bdf6329a7c6b",
+    "classId": "a52dbf4c-a4c4-456e-a453-7cf66ce75fa8",
+    "subjectId": "76c59209-117a-4149-b247-b9bf774902e6",
+    "academicYear": "2026/2027",
+    "status": "active",
+    "createdAt": "2026-11-23 17:16:11",
+    "updatedAt": "2026-11-23 17:46:16"
+  },
+  {
+    "id": "232f8023-4b10-4b8e-a57d-076d61f13808",
+    "teacherId": "f371df74-7b5a-4b39-a15a-bdf6329a7c6b",
+    "classId": "ce7aec23-d735-41be-a620-572c6325f539",
+    "subjectId": "76c59209-117a-4149-b247-b9bf774902e6",
+    "academicYear": "2026/2027",
+    "status": "active",
+    "createdAt": "2026-11-23 17:16:32",
+    "updatedAt": "2026-11-23 17:42:57"
+  }
+]

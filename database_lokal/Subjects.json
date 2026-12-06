@@ -1,0 +1,145 @@
+[
+  {
+    "id": "e2f17ceb-2fda-48d0-a5b8-20a587f96d0e",
+    "name": "Ilmu Pengetahuan Sosial",
+    "code": "IPS",
+    "group": "A",
+    "sortOrder": "",
+    "description": "",
+    "status": "active",
+    "createdAt": "2026-11-23 17:30:40",
+    "updatedAt": "2026-11-23 17:30:40"
+  },
+  {
+    "id": "059f1b17-5e2f-4d61-b452-b635bd029b4c",
+    "name": "Informatika",
+    "code": "TIK",
+    "group": "B",
+    "sortOrder": "",
+    "description": "",
+    "status": "active",
+    "createdAt": "2026-11-23 17:31:04",
+    "updatedAt": "2026-11-23 17:38:06"
+  },
+  {
+    "id": "76c59209-117a-4149-b247-b9bf774902e6",
+    "name": "Ilmu Pengetahuan Alam",
+    "code": "IPA",
+    "group": "A",
+    "sortOrder": "",
+    "description": "",
+    "status": "active",
+    "createdAt": "2026-11-23 17:31:49",
+    "updatedAt": "2026-11-23 17:31:49"
+  },
+  {
+    "id": "74858178-072b-40d3-8a1c-ead1ae28a981",
+    "name": "Matematika",
+    "code": "Mtk",
+    "group": "A",
+    "sortOrder": "",
+    "description": "",
+    "status": "active",
+    "createdAt": "2026-11-23 17:32:17",
+    "updatedAt": "2026-11-23 17:32:17"
+  },
+  {
+    "id": "3caa8929-c75b-40d9-a11c-a08b5f9ff79e",
+    "name": "Bahasa Indonesia",
+    "code": "B. Indo",
+    "group": "A",
+    "sortOrder": "",
+    "description": "",
+    "status": "active",
+    "createdAt": "2026-11-23 17:32:55",
+    "updatedAt": "2026-11-23 17:32:55"
+  },
+  {
+    "id": "d5d4af09-fe48-4f5a-b546-757a64e9ee22",
+    "name": "Bahasa Inggris",
+    "code": "B. Ing",
+    "group": "A",
+    "sortOrder": "",
+    "description": "",
+    "status": "active",
+    "createdAt": "2026-11-23 17:33:27",
+    "updatedAt": "2026-11-23 17:33:27"
+  },
+  {
+    "id": "3ecf3b61-6457-4acc-bc46-282d2914e85d",
+    "name": "Pendidikan Jasmani, Olahraga, dan Kesehatan",
+    "code": "PJOK",
+    "group": "B",
+    "sortOrder": "",
+    "description": "",
+    "status": "active",
+    "createdAt": "2026-11-23 17:34:00",
+    "updatedAt": "2026-11-23 17:34:00"
+  },
+  {
+    "id": "be8836cf-e435-48e4-aa77-6befa8bc2cd9",
+    "name": "Pendidikan Agama Islam dan Budi Pekerti",
+    "code": "PAI",
+    "group": "A",
+    "sortOrder": "",
+    "description": "",
+    "status": "active",
+    "createdAt": "2026-11-23 17:35:17",
+    "updatedAt": "2026-11-23 17:35:30"
+  },
+  {
+    "id": "4dab3449-ad1a-44b5-a747-86e1f1a2bfa4",
+    "name": "Pendidikan Agama Kristen dan Budi Pekerti",
+    "code": "PAK",
+    "group": "A",
+    "sortOrder": "",
+    "description": "",
+    "status": "active",
+    "createdAt": "2026-11-23 17:35:50",
+    "updatedAt": "2026-11-23 17:36:31"
+  },
+  {
+    "id": "0948cef9-c47a-4c80-818f-4b0540d30618",
+    "name": "Pendidikan Agama Khatolik dan Budi Pekerti",
+    "code": "PAKh",
+    "group": "A",
+    "sortOrder": "",
+    "description": "",
+    "status": "active",
+    "createdAt": "2026-11-23 17:36:12",
+    "updatedAt": "2026-11-23 17:36:12"
+  },
+  {
+    "id": "ed4eb45d-5de8-4add-94b6-c394f5afd67d",
+    "name": "Pendidikan Pancasila",
+    "code": "PP",
+    "group": "A",
+    "sortOrder": "",
+    "description": "",
+    "status": "active",
+    "createdAt": "2026-11-23 17:36:58",
+    "updatedAt": "2026-11-23 17:36:58"
+  },
+  {
+    "id": "fd53f05b-1ae3-43ba-887b-65e12574ff90",
+    "name": "Seni, Budaya, dan Prakarya",
+    "code": "SBK",
+    "group": "B",
+    "sortOrder": "",
+    "description": "",
+    "status": "active",
+    "createdAt": "2026-11-23 17:37:36",
+    "updatedAt": "2026-11-23 17:37:36"
+  },
+  {
+    "id": "fd36f80b-7534-4cf8-98cb-f8b932de740a",
+    "name": "Muatan Lokal",
+    "code": "Mulok",
+    "group": "B",
+    "sortOrder": "",
+    "description": "",
+    "status": "active",
+    "createdAt": "2026-11-23 17:38:28",
+    "updatedAt": "2026-11-23 17:38:28"
+  }
+]

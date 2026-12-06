@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="id">
+  <script>
+    // Jembatan otomatis google.script.run -> Flask /api/rpc/
+    window.google = window.google || {};
+    window.google.script = window.google.script || {};
+
+    function createRpcRunner_(successCb, failureCb) {
+      return new Proxy({}, {
+        get(_, prop) {
+          if (prop === 'withSuccessHandler') {
+            return function(cb) { return createRpcRunner_(cb, failureCb); };
+          }
+          if (prop === 'withFailureHandler') {
+            return function(cb) { return createRpcRunner_(successCb, cb); };
+          }
+          return function(...args) {
+            fetch(`/api/rpc/${String(prop)}`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ args })
+            })
+            .then(res => res.json())
+            .then(data => {
+              if (data && data.error) {
+                if (failureCb) failureCb(data.error);
+              } else if (successCb) {
+                successCb(data && data.result !== undefined ? data.result : data);
+              }
+            })
+            .catch(err => {
+              if (failureCb) failureCb(err);
+              else console.error('RPC Error:', err);
+            });
+          };
+        }
+      });
+    }
+
+    window.google.script.run = new Proxy({}, {
+      get(_, prop) {
+        return createRpcRunner_(null, null)[prop];
+      }
+    });
+  </script>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PPDB Online — SMP Negeri 5 Satap Belimbing</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      /* Palet Hijau Campuran Biru (Deep Teal & Ocean Blue) */
+      --teal-950: #042f2e;
+      --teal-900: #115e59;
+      --teal-800: #0f766e;
+      --teal-700: #0d9488;
+      --teal-600: #14b8a6;
+      --teal-100: #ccfbf1;
+      --teal-50: #f0fdfa;
+
+      --blue-950: #0c4a6e;
+      --blue-900: #075985;
+      --blue-800: #0369a1;
+      --blue-700: #0284c7;
+      --blue-600: #0ea5e9;
+      --blue-100: #e0f2fe;
+      --blue-50: #f0f9ff;
+
+      --slate-900: #0f172a;
+      --slate-700: #334155;
+      --slate-500: #64748b;
+      --slate-400: #94a3b8;
+      --slate-200: #e2e8f0;
+      --slate-100: #f1f5f9;
+      --slate-50: #f4f8fb;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--slate-50);
+      color: var(--slate-900);
+      line-height: 1.5;
+    }
+
+    /* Header / Navbar */
+    .topbar {
+      background: linear-gradient(135deg, var(--teal-950) 0%, var(--teal-800) 52%, var(--blue-800) 100%);
+      color: #fff;
+      padding: 18px 24px;
+      box-shadow: 0 4px 20px rgba(7, 89, 133, 0.22);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      border-bottom: 1px solid rgba(186, 230, 253, 0.2);
+    }
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .brand-badge {
+      width: 46px;
+      height: 46px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, rgba(20, 184, 166, 0.35), rgba(14, 165, 233, 0.25));
+      border: 1px solid rgba(186, 230, 253, 0.38);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: #bae6fd;
+      letter-spacing: 0.5px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+    .brand h1 { font-size: 17px; font-weight: 800; letter-spacing: 0.2px; }
+    .brand p { font-size: 12px; color: #bae6fd; }
+
+    .btn-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      transition: 0.2s;
+      cursor: pointer;
+    }
+    .btn-back:hover { background: rgba(255, 255, 255, 0.22); }
+
+    /* Container & Banner */
+    .container {
+      max-width: 1120px;
+      margin: 28px auto 60px;
+      padding: 0 20px;
+    }
+    .hero-banner {
+      background: linear-gradient(120deg, #ffffff 0%, var(--teal-50) 55%, var(--blue-50) 100%);
+      border: 1px solid #bae6fd;
+      border-left: 5px solid var(--teal-700);
+      border-radius: 16px;
+      padding: 22px 26px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      box-shadow: 0 4px 16px rgba(3, 105, 161, 0.06);
+    }
+    .hero-banner h2 { font-size: 20px; color: var(--blue-950); font-weight: 800; }
+    .hero-banner p { font-size: 13.5px; color: var(--slate-700); margin-top: 4px; }
+    .status-pill {
+      background: linear-gradient(135deg, var(--teal-800), var(--blue-800));
+      color: #f0f9ff;
+      border: 1px solid rgba(186, 230, 253, 0.35);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      box-shadow: 0 3px 10px rgba(3, 105, 161, 0.18);
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      padding: 11px 20px;
+      border-radius: 12px;
+      border: 1px solid var(--slate-200);
+      background: #fff;
+      color: var(--slate-700);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .tab-btn:hover:not(.active) {
+      border-color: var(--teal-600);
+      color: var(--blue-800);
+      background: var(--blue-50);
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--teal-800), var(--blue-700));
+      color: #fff;
+      border-color: var(--blue-700);
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.24);
+    }
+
+    /* Card & Form */
+    .card {
+      background: #fff;
+      border: 1px solid var(--slate-200);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
+    }
+    .section-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--blue-900);
+      padding: 10px 14px;
+      margin: 24px 0 18px;
+      background: linear-gradient(90deg, var(--teal-50) 0%, var(--blue-50) 100%);
+      border-left: 4px solid var(--blue-700);
+      border-radius: 0 10px 10px 0;
+    }
+    .section-title:first-child { margin-top: 0; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    @media (max-width: 860px) {
+      .grid-3 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 680px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .card { padding: 20px; }
+    }
+
+    .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+    label { font-size: 13px; font-weight: 700; color: var(--slate-700); }
+    label span.req { color: #dc2626; }
+
+    input[type="text"],
+    input[type="date"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--slate-200);
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--slate-900);
+      background: #fff;
+      transition: 0.2s;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--blue-700);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
+    }
+
+    /* Upload Box */
+    .upload-card {
+      border: 1.5px dashed #7dd3fc;
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 14px;
+      transition: 0.2s;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .upload-card:hover {
+      border-color: var(--teal-700);
+      background: linear-gradient(135deg, var(--teal-50), var(--blue-50));
+    }
+    .upload-card.has-file {
+      border-style: solid;
+      border-color: var(--teal-700);
+      background: linear-gradient(135deg, var(--teal-50), var(--blue-50));
+    }
+    .upload-card label {
+      font-size: 13px;
+      color: var(--blue-950);
+      margin-bottom: 4px;
+    }
+    .upload-hint {
+      font-size: 11.5px;
+      color: var(--slate-500);
+      margin-bottom: 10px;
+    }
+    input[type="file"] {
+      width: 100%;
+      font-size: 12.5px;
+      color: var(--slate-700);
+      background: #fff;
+      border: 1px solid var(--slate-200);
+      border-radius: 8px;
+      padding: 7px;
+      cursor: pointer;
+    }
+    input[type="file"]::file-selector-button {
+      margin-right: 10px;
+      border: none;
+      background: linear-gradient(135deg, var(--teal-800), var(--blue-700));
+      padding: 6px 12px;
+      border-radius: 6px;
+      color: #fff;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    input[type="file"]::file-selector-button:hover {
+      opacity: 0.92;
+    }
+    .file-status {
+      margin-top: 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--slate-500);
+      word-break: break-word;
+    }
+    .file-status.ok { color: var(--teal-800); }
+    .file-status.err { color: #dc2626; }
+
+    .btn-submit {
+      width: 100%;
+      padding: 14px;
+      margin-top: 14px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--teal-800) 0%, var(--blue-700) 100%);
+      color: #fff;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+      box-shadow: 0 6px 18px rgba(2, 132, 199, 0.24);
+    }
+    .btn-submit:hover { opacity: 0.95; transform: translateY(-1px); }
+    .btn-submit:disabled { opacity: 0.65; cursor: not-allowed; transform: none; }
+
+    /* Alert & Kartu Bukti Pendaftaran */
+    .alert {
+      padding: 18px 20px;
+      border-radius: 14px;
+      margin-bottom: 22px;
+      font-size: 14px;
+      display: none;
+    }
+    .alert.success {
+      background: linear-gradient(135deg, var(--teal-50), var(--blue-50));
+      border: 1.5px solid var(--teal-600);
+      color: var(--blue-950);
+    }
+    .alert.error {
+      background: #fef2f2;
+      border: 1.5px solid #ef4444;
+      color: #991b1b;
+    }
+    .receipt-preview {
+      margin-top: 14px;
+      background: #fff;
+      border: 1px solid #bae6fd;
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .receipt-preview-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px 18px;
+      font-size: 13px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--slate-200);
+    }
+    @media (max-width: 680px) {
+      .receipt-preview-grid { grid-template-columns: 1fr; }
+    }
+    .receipt-item span {
+      color: var(--slate-500);
+      display: block;
+      font-size: 11.5px;
+    }
+    .receipt-item strong {
+      color: var(--slate-900);
+      font-size: 13.5px;
+    }
+    .reg-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .reg-number-box {
+      display: inline-block;
+      min-width: 190px;
+      padding: 8px 16px;
+      background: linear-gradient(135deg, var(--teal-50), var(--blue-50));
+      border: 2px dashed var(--blue-700);
+      border-radius: 10px;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--blue-900);
+      letter-spacing: 0.6px;
+    }
+    .btn-group-print {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn-print {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(135deg, var(--teal-800), var(--blue-700));
+      color: #fff;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(2, 132, 199, 0.2);
+    }
+    .btn-print:hover { opacity: 0.92; }
+    .btn-print-sm {
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid #bae6fd;
+      background: var(--blue-50);
+      color: var(--blue-900);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .btn-print-sm:hover {
+      background: linear-gradient(135deg, var(--teal-800), var(--blue-700));
+      color: #fff;
+      border-color: transparent;
+    }
+
+    /* Panel Cari Bukti Daftar */
+    .lookup-box {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .lookup-box input {
+      flex: 1;
+      min-width: 240px;
+    }
+
+    /* Table */
+    .table-tools {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .search-input { max-width: 340px; }
+    .btn-refresh {
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid #bae6fd;
+      background: var(--blue-50);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--blue-800);
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .btn-refresh:hover { background: var(--blue-100); }
+    .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--slate-200); }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    th, td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--slate-200);
+      white-space: nowrap;
+    }
+    th {
+      background: linear-gradient(135deg, var(--teal-900), var(--blue-800));
+      color: #fff;
+      font-weight: 700;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--blue-50); }
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-block;
+    }
+    .badge-wait { background: #fef3c7; color: #92400e; }
+    .badge-ok { background: var(--teal-100); color: var(--teal-900); }
+    .doc-pill {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      margin-right: 3px;
+      background: var(--blue-100);
+      color: var(--blue-900);
+    }
+    .doc-pill.missing {
+      background: var(--slate-100);
+      color: var(--slate-400);
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-badge">5S</div>
+        <div>
+          <h1>PPDB ONLINE — LMS LISABEL</h1>
+          <p>SMP Negeri 5 Satap Belimbing • Kec. Belimbing, Kab. Melawi</p>
+        </div>
+      </div>
+      <a id="btnBackPortal" href="?page=index" class="btn-back">← Kembali ke Login Portal</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="hero-banner">
+      <div>
+        <h2>Penerimaan Peserta Didik Baru (PPDB)</h2>
+        <p>Tahun Pelajaran 2027/2028 • Lengkapi identitas, data orang tua, dan unggah berkas persyaratan dengan benar.</p>
+      </div>
+      <div class="status-pill" id="totalCounter">Memuat pendaftar...</div>
+    </div>
+
+    <div class="tabs">
+      <button type="button" class="tab-btn active" id="tabFormBtn" onclick="switchTab('form')">Formulir Pendaftaran</button>
+      <button type="button" class="tab-btn" id="tabReceiptBtn" onclick="switchTab('receipt')">Cetak Bukti Pendaftaran</button>
+      <button type="button" class="tab-btn" id="tabListBtn" onclick="switchTab('list')">Pengumuman & Pendaftar Masuk</button>
+    </div>
+
+    <!-- PANEL 1: FORMULIR -->
+    <section id="panelForm" class="card">
+      <div id="alertBox" class="alert"></div>
+
+      <form id="ppdbForm" onsubmit="submitFormPPDB(event)">
+        <div class="section-title">A. Identitas Calon Peserta Didik</div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="nama">Nama Lengkap Siswa <span class="req">*</span></label>
+            <input type="text" id="nama" required placeholder="Contoh: Ahmad Rizki Pratama">
+          </div>
+          <div class="form-group">
+            <label for="nisn">NISN (10 Digit) <span class="req">*</span></label>
+            <input type="text" id="nisn" required maxlength="10" pattern="[0-9]{10}" inputmode="numeric" placeholder="Contoh: 0134567890">
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="jk">Jenis Kelamin <span class="req">*</span></label>
+            <select id="jk" required>
+              <option value="">-- Pilih Jenis Kelamin --</option>
+              <option value="Laki-laki">Laki-laki</option>
+              <option value="Perempuan">Perempuan</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="jalur">Jalur Pendaftaran <span class="req">*</span></label>
+            <select id="jalur" required>
+              <option value="Zonasi">Zonasi</option>
+              <option value="Afirmasi">Afirmasi</option>
+              <option value="Prestasi">Prestasi</option>
+              <option value="Perpindahan Tugas Orang Tua">Perpindahan Tugas Orang Tua</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="tempatLahir">Tempat Lahir <span class="req">*</span></label>
+            <input type="text" id="tempatLahir" required placeholder="Contoh: Balai Agas">
+          </div>
+          <div class="form-group">
+            <label for="tanggalLahir">Tanggal Lahir <span class="req">*</span></label>
+            <input type="date" id="tanggalLahir" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="asalSekolah">Asal Sekolah (SD / MI) <span class="req">*</span></label>
+          <input type="text" id="asalSekolah" required placeholder="Contoh: SD Negeri 1 Pemuar">
+        </div>
+
+        <div class="form-group">
+          <label for="alamat">Alamat Lengkap (Desa / Dusun / RT-RW) <span class="req">*</span></label>
+          <textarea id="alamat" rows="2" required placeholder="Contoh: Dusun Balai Agas, Desa Balai Agas, Kec. Belimbing"></textarea>
+        </div>
+
+        <div class="section-title">B. Data Orang Tua Kandung</div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="namaAyah">Nama Ayah Kandung <span class="req">*</span></label>
+            <input type="text" id="namaAyah" required placeholder="Masukkan nama lengkap ayah">
+          </div>
+          <div class="form-group">
+            <label for="namaIbu">Nama Ibu Kandung <span class="req">*</span></label>
+            <input type="text" id="namaIbu" required placeholder="Masukkan nama lengkap ibu">
+          </div>
+        </div>
+
+        <div class="section-title">C. Unggah Berkas Persyaratan (PDF / JPG / PNG • Maks. 5 MB)</div>
+
+        <div class="grid-3">
+          <div class="upload-card" id="cardIjazah">
+            <div>
+              <label for="inputIjazah">1. Ijazah / SKL SD-MI <span class="req">*</span></label>
+              <div class="upload-hint">Scan atau foto asli Ijazah / Surat Keterangan Lulus yang jelas.</div>
+            </div>
+            <div>
+              <input type="file" id="inputIjazah" accept=".pdf,.jpg,.jpeg,.png,.webp" required onchange="onFileSelected(this, 'statusIjazah', 'cardIjazah')">
+              <div class="file-status" id="statusIjazah">Belum ada file dipilih</div>
+            </div>
+          </div>
+
+          <div class="upload-card" id="cardKk">
+            <div>
+              <label for="inputKk">2. Kartu Keluarga (KK) <span class="req">*</span></label>
+              <div class="upload-hint">Scan atau foto Kartu Keluarga terbaru yang memuat NIK siswa.</div>
+            </div>
+            <div>
+              <input type="file" id="inputKk" accept=".pdf,.jpg,.jpeg,.png,.webp" required onchange="onFileSelected(this, 'statusKk', 'cardKk')">
+              <div class="file-status" id="statusKk">Belum ada file dipilih</div>
+            </div>
+          </div>
+
+          <div class="upload-card" id="cardKtpOrtu">
+            <div>
+              <label for="inputKtpOrtu">3. KTP Orang Tua / Wali <span class="req">*</span></label>
+              <div class="upload-hint">Scan atau foto KTP Ayah atau Ibu yang masih berlaku.</div>
+            </div>
+            <div>
+              <input type="file" id="inputKtpOrtu" accept=".pdf,.jpg,.jpeg,.png,.webp" required onchange="onFileSelected(this, 'statusKtpOrtu', 'cardKtpOrtu')">
+              <div class="file-status" id="statusKtpOrtu">Belum ada file dipilih</div>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" id="btnSubmit" class="btn-submit">Kirim Formulir & Berkas Pendaftaran</button>
+      </form>
+    </section>
+
+    <!-- PANEL 2: MENU CETAK BUKTI PENDAFTARAN -->
+    <section id="panelReceipt" class="card hidden">
+      <div class="section-title">Cetak Ulang / Unduh Tanda Bukti Pendaftaran PPDB</div>
+      <p style="font-size:13.5px;color:var(--slate-700);margin-bottom:14px;">
+        Masukkan <strong>NISN (10 digit)</strong> atau <strong>Nomor Pendaftaran</strong> (contoh: <code>PPDB-2026-0001</code>) untuk menampilkan dan mencetak tanda bukti pendaftaran.
+      </p>
+
+      <div class="lookup-box">
+        <input type="text" id="lookupInput" placeholder="Ketik NISN atau Nomor Pendaftaran..." onkeydown="if(event.key==='Enter'){event.preventDefault();cariBuktiDaftar();}">
+        <button type="button" class="btn-print" onclick="cariBuktiDaftar()">Cari & Tampilkan Bukti</button>
+      </div>
+
+      <div id="receiptResultArea"></div>
+    </section>
+
+    <!-- PANEL 3: TABEL PENDAFTAR -->
+    <section id="panelList" class="card hidden">
+      <div class="table-tools">
+        <input type="text" id="searchBox" class="search-input" placeholder="Cari nama, NISN, atau asal sekolah..." oninput="filterTable()">
+        <button type="button" class="btn-refresh" onclick="loadPendaftar()">↻ Muat Ulang Data</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>No. Pendaftaran</th>
+              <th>Nama Lengkap</th>
+              <th>NISN</th>
+              <th>L/P</th>
+              <th>Asal Sekolah</th>
+              <th>Jalur</th>
+              <th>Nama Orang Tua</th>
+              <th>Berkas</th>
+              <th>Status</th>
+              <th>Bukti</th>
+            </tr>
+          </thead>
+          <tbody id="pendaftarBody">
+            <tr><td colspan="11" style="text-align:center;color:#64748b;">Memuat data pendaftar...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const MAX_FILE_BYTES = 5 * 1024 * 1024;
+    let allPendaftar = [];
+    let lastReceipt = null;
+
+    function extractRegNo(obj) {
+      if (!obj || typeof obj !== 'object') return '';
+      return String(
+        obj.noDaftar ||
+        obj.noPendaftaran ||
+        obj.nomorPendaftaran ||
+        obj.no_pendaftaran ||
+        obj.registrationNo ||
+        obj.registrationNumber ||
+        obj.regNo ||
+        obj.regNumber ||
+        obj.nomor ||
+        (obj.record && (obj.record.noDaftar || obj.record.noPendaftaran || obj.record.nomorPendaftaran)) ||
+        (obj.data && (obj.data.noDaftar || obj.data.noPendaftaran || obj.data.nomorPendaftaran)) ||
+        ''
+      ).trim();
+    }
+
+    function normalizePendaftarItem(item) {
+      const noDaftar = extractRegNo(item);
+      const nama = item.nama || item.namaLengkap || '';
+      const jk = item.jk || item.jenisKelamin || '';
+      const jalur = item.jalur || item.jalurPendaftaran || '';
+      const tempatLahir = item.tempatLahir || '';
+      const tanggalLahir = item.tanggalLahir || '';
+      const namaAyah = item.namaAyah || '';
+      const namaIbu = item.namaIbu || '';
+      return Object.assign({}, item, {
+        noDaftar: noDaftar,
+        noPendaftaran: noDaftar,
+        nama: nama,
+        namaLengkap: nama,
+        jk: jk,
+        jenisKelamin: jk,
+        jalur: jalur,
+        jalurPendaftaran: jalur,
+        ttl: item.ttl || [tempatLahir, tanggalLahir].filter(Boolean).join(', ') || '-',
+        ortu: item.ortu || [namaAyah, namaIbu].filter(Boolean).join(' / ') || '-',
+        linkIjazah: item.linkIjazah || item.fileIjazah || '',
+        linkKk: item.linkKk || item.fileKk || '',
+        linkKtpOrtu: item.linkKtpOrtu || item.fileKtpOrtu || ''
+      });
+    }
+
+    (function initConfig() {
+      const cfg = window.__LISABEL_CONFIG__ || {};
+      const backBtn = document.getElementById('btnBackPortal');
+      if (cfg.routes && cfg.routes.index) {
+        backBtn.href = cfg.routes.index;
+      } else if (cfg.appUrl) {
+        backBtn.href = cfg.appUrl + '?page=index';
+      }
+      loadPendaftar();
+    })();
+
+    function switchTab(tab) {
+      document.getElementById('panelForm').classList.toggle('hidden', tab !== 'form');
+      document.getElementById('panelReceipt').classList.toggle('hidden', tab !== 'receipt');
+      document.getElementById('panelList').classList.toggle('hidden', tab !== 'list');
+
+      document.getElementById('tabFormBtn').classList.toggle('active', tab === 'form');
+      document.getElementById('tabReceiptBtn').classList.toggle('active', tab === 'receipt');
+      document.getElementById('tabListBtn').classList.toggle('active', tab === 'list');
+
+      if (tab === 'receipt') {
+        renderReceiptCard(lastReceipt);
+      } else if (tab === 'list') {
+        loadPendaftar();
+      }
+    }
+
+    function onFileSelected(input, statusId, cardId) {
+      const statusEl = document.getElementById(statusId);
+      const cardEl = document.getElementById(cardId);
+      const file = input.files && input.files[0];
+
+      if (!file) {
+        statusEl.className = 'file-status';
+        statusEl.textContent = 'Belum ada file dipilih';
+        cardEl.classList.remove('has-file');
+        return;
+      }
+
+      if (file.size > MAX_FILE_BYTES) {
+        statusEl.className = 'file-status err';
+        statusEl.textContent = 'Ukuran file terlalu besar (' + (file.size / (1024 * 1024)).toFixed(2) + ' MB). Maksimal 5 MB.';
+        cardEl.classList.remove('has-file');
+        input.value = '';
+        return;
+      }
+
+      const sizeKb = Math.round(file.size / 1024);
+      statusEl.className = 'file-status ok';
+      statusEl.textContent = '✓ ' + file.name + ' (' + sizeKb + ' KB)';
+      cardEl.classList.add('has-file');
+    }
+
+    function bacaFileKeBase64(inputElement, labelBerkas) {
+      return new Promise((resolve, reject) => {
+        const file = inputElement && inputElement.files && inputElement.files[0];
+        if (!file) return resolve(null);
+        if (file.size > MAX_FILE_BYTES) {
+          return reject(new Error('Ukuran berkas ' + labelBerkas + ' melebihi batas maksimal 5 MB.'));
+        }
+        const reader = new FileReader();
+        reader.onload = () => resolve({
+          fileName: file.name,
+          mimeType: file.type || 'application/octet-stream',
+          base64: reader.result
+        });
+        reader.onerror = () => reject(new Error('Gagal membaca berkas ' + labelBerkas + '.'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function resetFileIndicators() {
+      [
+        ['statusIjazah', 'cardIjazah'],
+        ['statusKk', 'cardKk'],
+        ['statusKtpOrtu', 'cardKtpOrtu']
+      ].forEach(([stId, cdId]) => {
+        const st = document.getElementById(stId);
+        const cd = document.getElementById(cdId);
+        if (st) {
+          st.className = 'file-status';
+          st.textContent = 'Belum ada file dipilih';
+        }
+        if (cd) cd.classList.remove('has-file');
+      });
+    }
+
+    function showAlert(type, htmlContent) {
+      const box = document.getElementById('alertBox');
+      box.className = 'alert ' + type;
+      box.innerHTML = htmlContent;
+      box.style.display = 'block';
+      box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function buildReceiptMarkup(data) {
+      if (!data) return '';
+      const regNo = extractRegNo(data) || '-';
+      const ttl = data.ttl || [data.tempatLahir, data.tanggalLahir].filter(Boolean).join(', ') || '-';
+      const ortu = data.ortu || [data.namaAyah, data.namaIbu].filter(Boolean).join(' / ') || '-';
+      return `
+        <div class="receipt-preview">
+          <div class="reg-actions">
+            <div>
+              <div style="font-size:11.5px;font-weight:700;color:var(--slate-500);margin-bottom:4px;">NOMOR PENDAFTARAN</div>
+              <div class="reg-number-box">${escapeHtml(regNo)}</div>
+            </div>
+            <div class="btn-group-print">
+              <button type="button" class="btn-print" onclick="cetakBuktiDaftar()">🖨 Cetak / Simpan PDF Bukti Pendaftaran</button>
+            </div>
+          </div>
+          <div class="receipt-preview-grid">
+            <div class="receipt-item"><span>Nama Lengkap</span><strong>${escapeHtml(data.nama || data.namaLengkap || '-')}</strong></div>
+            <div class="receipt-item"><span>NISN</span><strong>${escapeHtml(data.nisn || '-')}</strong></div>
+            <div class="receipt-item"><span>Jenis Kelamin</span><strong>${escapeHtml(data.jk || data.jenisKelamin || '-')}</strong></div>
+            <div class="receipt-item"><span>Tempat, Tanggal Lahir</span><strong>${escapeHtml(ttl)}</strong></div>
+            <div class="receipt-item"><span>Asal Sekolah</span><strong>${escapeHtml(data.asalSekolah || '-')}</strong></div>
+            <div class="receipt-item"><span>Jalur Pendaftaran</span><strong>${escapeHtml(data.jalur || data.jalurPendaftaran || '-')}</strong></div>
+            <div class="receipt-item"><span>Nama Orang Tua</span><strong>${escapeHtml(ortu)}</strong></div>
+            <div class="receipt-item"><span>Status Berkas</span><strong>Ijazah/SKL, KK, KTP Orang Tua (Terkirim)</strong></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderReceiptCard(data) {
+      const area = document.getElementById('receiptResultArea');
+      if (!data) {
+        area.innerHTML = '<div style="padding:16px;border-radius:12px;background:var(--slate-50);border:1px dashed var(--slate-200);font-size:13px;color:var(--slate-500);">Belum ada data bukti pendaftaran yang dipilih. Silakan ketik NISN atau Nomor Pendaftaran pada kolom di atas.</div>';
+        return;
+      }
+      lastReceipt = normalizePendaftarItem(data);
+      area.innerHTML = buildReceiptMarkup(lastReceipt);
+    }
+
+    function cariBuktiDaftar() {
+      const q = document.getElementById('lookupInput').value.trim().toLowerCase();
+      const area = document.getElementById('receiptResultArea');
+      if (!q) {
+        area.innerHTML = '<div class="alert error" style="display:block;">Silakan masukkan NISN atau Nomor Pendaftaran terlebih dahulu.</div>';
+        return;
+      }
+      const found = allPendaftar.find(item =>
+        String(item.nisn || '').trim().toLowerCase() === q ||
+        String(extractRegNo(item)).trim().toLowerCase() === q
+      );
+      if (!found) {
+        area.innerHTML = '<div class="alert error" style="display:block;">Data dengan NISN / Nomor Pendaftaran <strong>' + escapeHtml(q) + '</strong> belum ditemukan. Pastikan data sudah terkirim atau klik Muat Ulang Data.</div>';
+        return;
+      }
+      renderReceiptCard(found);
+    }
+
+    function bukaCetakDariTabel(noDaftar) {
+      const found = allPendaftar.find(item => String(extractRegNo(item)) === String(noDaftar));
+      if (!found) return;
+      lastReceipt = normalizePendaftarItem(found);
+      cetakBuktiDaftar();
+    }
+
+    async function submitFormPPDB(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnSubmit');
+      btn.disabled = true;
+      btn.textContent = 'Mengunggah berkas & menyimpan pendaftaran...';
+
+      try {
+        const [fileIjazah, fileKk, fileKtpOrtu] = await Promise.all([
+          bacaFileKeBase64(document.getElementById('inputIjazah'), 'Ijazah/SKL'),
+          bacaFileKeBase64(document.getElementById('inputKk'), 'Kartu Keluarga'),
+          bacaFileKeBase64(document.getElementById('inputKtpOrtu'), 'KTP Orang Tua')
+        ]);
+
+        const formData = {
+          nama: document.getElementById('nama').value.trim(),
+          namaLengkap: document.getElementById('nama').value.trim(),
+          nisn: document.getElementById('nisn').value.trim(),
+          jk: document.getElementById('jk').value,
+          jenisKelamin: document.getElementById('jk').value,
+          tempatLahir: document.getElementById('tempatLahir').value.trim(),
+          tanggalLahir: document.getElementById('tanggalLahir').value,
+          asalSekolah: document.getElementById('asalSekolah').value.trim(),
+          jalur: document.getElementById('jalur').value,
+          jalurPendaftaran: document.getElementById('jalur').value,
+          alamat: document.getElementById('alamat').value.trim(),
+          alamatSiswa: document.getElementById('alamat').value.trim(),
+          namaAyah: document.getElementById('namaAyah').value.trim(),
+          namaIbu: document.getElementById('namaIbu').value.trim(),
+          fileIjazah: fileIjazah,
+          fileKk: fileKk,
+          fileKtpOrtu: fileKtpOrtu
+        };
+
+        google.script.run
+          .withSuccessHandler(function(res) {
+            btn.disabled = false;
+            btn.textContent = 'Kirim Formulir & Berkas Pendaftaran';
+
+            if (res && (res.ok || res.status === 'sukses')) {
+              const nomorBaru = extractRegNo(res) || 'PPDB-2026-0001';
+              lastReceipt = normalizePendaftarItem({
+                noDaftar: nomorBaru,
+                noPendaftaran: nomorBaru,
+                nama: formData.nama,
+                nisn: formData.nisn,
+                jk: formData.jk,
+                tempatLahir: formData.tempatLahir,
+                tanggalLahir: formData.tanggalLahir,
+                ttl: formData.tempatLahir + ', ' + formData.tanggalLahir,
+                asalSekolah: formData.asalSekolah,
+                jalur: formData.jalur,
+                namaAyah: formData.namaAyah,
+                namaIbu: formData.namaIbu,
+                ortu: formData.namaAyah + ' / ' + formData.namaIbu
+              });
+
+              showAlert('success',
+                '<strong>✓ Pendaftaran & Unggah Berkas Berhasil!</strong><br>' +
+                'Silakan cetak atau simpan Nomor Pendaftaran berikut sebagai bukti verifikasi berkas di SMP Negeri 5 Satap Belimbing:' +
+                buildReceiptMarkup(lastReceipt)
+              );
+              document.getElementById('ppdbForm').reset();
+              resetFileIndicators();
+              loadPendaftar();
+            } else {
+              showAlert('error', '<strong>Perhatian:</strong> ' + escapeHtml((res && (res.pesan || res.message)) || 'Gagal menyimpan data.'));
+            }
+          })
+          .withFailureHandler(function(err) {
+            btn.disabled = false;
+            btn.textContent = 'Kirim Formulir & Berkas Pendaftaran';
+            showAlert('error', '<strong>Terjadi Kesalahan:</strong> ' + escapeHtml((err && err.message) || String(err)));
+          })
+          .simpanPendaftaranPPDB(formData);
+      } catch (readErr) {
+        btn.disabled = false;
+        btn.textContent = 'Kirim Formulir & Berkas Pendaftaran';
+        showAlert('error', '<strong>Gagal Memproses Berkas:</strong> ' + escapeHtml(readErr.message || String(readErr)));
+      }
+    }
+
+    function cetakBuktiDaftar() {
+      if (!lastReceipt) return;
+      const regNo = extractRegNo(lastReceipt) || '-';
+      const ttl = lastReceipt.ttl || [lastReceipt.tempatLahir, lastReceipt.tanggalLahir].filter(Boolean).join(', ') || '-';
+      const ortu = lastReceipt.ortu || [lastReceipt.namaAyah, lastReceipt.namaIbu].filter(Boolean).join(' / ') || '-';
+      const namaSiswa = lastReceipt.nama || lastReceipt.namaLengkap || '-';
+      const tglCetak = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
+
+      const w = window.open('', '_blank', 'width=760,height=680');
+      if (!w) {
+        alert('Izinkan pop-up browser untuk mencetak bukti pendaftaran.');
+        return;
+      }
+      w.document.write(`
+        <!DOCTYPE html>
+        <html lang="id">
+        <head>
+          <meta charset="UTF-8">
+          <title>Bukti Pendaftaran PPDB - ${escapeHtml(regNo)}</title>
+          <style>
+            body { font-family: Arial, sans-serif; padding: 30px; color: #0f172a; }
+            .box { border: 2px solid #075985; border-radius: 10px; padding: 26px; max-width: 650px; margin: 0 auto; }
+            .kop { text-align: center; border-bottom: 3px double #0f766e; padding-bottom: 12px; margin-bottom: 18px; }
+            .kop h3 { margin: 0; font-size: 13px; color: #334155; letter-spacing: 0.4px; }
+            .kop h2 { margin: 3px 0; font-size: 17px; color: #075985; }
+            .kop p { margin: 2px 0 0; font-size: 11.5px; color: #475569; }
+            .title-doc { text-align: center; font-size: 14px; font-weight: bold; text-decoration: underline; margin-bottom: 12px; color: #0f172a; }
+            .no-reg { text-align: center; background: #f0f9ff; border: 1.5px dashed #0284c7; padding: 10px; font-size: 20px; font-weight: bold; color: #075985; margin-bottom: 18px; }
+            table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+            td { padding: 7px 4px; vertical-align: top; }
+            td.lbl { width: 185px; font-weight: bold; color: #334155; }
+            .ttd { margin-top: 26px; display: flex; justify-content: flex-end; font-size: 13px; }
+            .ttd-box { width: 230px; text-align: center; }
+            .note { margin-top: 22px; font-size: 11.5px; color: #475569; border-top: 1px dashed #cbd5e1; padding-top: 12px; }
+          </style>
+        </head>
+        <body onload="window.print()">
+          <div class="box">
+            <div class="kop">
+              <h3>PEMERINTAH KABUPATEN MELAWI • DINAS PENDIDIKAN DAN KEBUDAYAAN</h3>
+              <h2>SMP NEGERI 5 SATAP BELIMBING</h2>
+              <p>Desa Balai Agas, Kec. Belimbing, Kab. Melawi, Kalimantan Barat</p>
+            </div>
+            <div class="title-doc">TANDA BUKTI PENDAFTARAN PPDB ONLINE TP 2027/2028</div>
+            <div class="no-reg">${escapeHtml(regNo)}</div>
+            <table>
+              <tr><td class="lbl">Nama Lengkap Siswa</td><td>: ${escapeHtml(namaSiswa)}</td></tr>
+              <tr><td class="lbl">NISN</td><td>: ${escapeHtml(lastReceipt.nisn || '-')}</td></tr>
+              <tr><td class="lbl">Jenis Kelamin</td><td>: ${escapeHtml(lastReceipt.jk || lastReceipt.jenisKelamin || '-')}</td></tr>
+              <tr><td class="lbl">Tempat, Tanggal Lahir</td><td>: ${escapeHtml(ttl)}</td></tr>
+              <tr><td class="lbl">Asal Sekolah (SD/MI)</td><td>: ${escapeHtml(lastReceipt.asalSekolah || '-')}</td></tr>
+              <tr><td class="lbl">Jalur Pendaftaran</td><td>: ${escapeHtml(lastReceipt.jalur || lastReceipt.jalurPendaftaran || '-')}</td></tr>
+              <tr><td class="lbl">Nama Orang Tua</td><td>: ${escapeHtml(ortu)}</td></tr>
+              <tr><td class="lbl">Status Berkas Digital</td><td>: Ijazah/SKL, Kartu Keluarga, KTP Orang Tua (Terkirim)</td></tr>
+            </table>
+            <div class="ttd">
+              <div class="ttd-box">
+                Balai Agas, ${escapeHtml(tglCetak)}<br>
+                Calon Peserta Didik,
+                <br><br><br><br>
+                <strong><u>${escapeHtml(namaSiswa)}</u></strong>
+              </div>
+            </div>
+            <div class="note">
+              <strong>Catatan:</strong> Harap membawa tanda bukti ini beserta berkas fisik (Fotokopi Ijazah/SKL, Kartu Keluarga, dan KTP Orang Tua) saat verifikasi di sekretariat PPDB SMP Negeri 5 Satap Belimbing.
+            </div>
+          </div>
+        </body>
+        </html>
+      `);
+      w.document.close();
+    }
+
+    function loadPendaftar() {
+      google.script.run
+        .withSuccessHandler(function(res) {
+          const rawList = Array.isArray(res) ? res : (res && (res.records || res.list || res.data)) || [];
+          allPendaftar = rawList.map(normalizePendaftarItem);
+          document.getElementById('totalCounter').textContent = 'Total Pendaftar: ' + allPendaftar.length + ' Siswa';
+          renderTable(allPendaftar);
+        })
+        .withFailureHandler(function() {
+          document.getElementById('totalCounter').textContent = 'Total Pendaftar: 0 Siswa';
+          document.getElementById('pendaftarBody').innerHTML =
+            '<tr><td colspan="11" style="text-align:center;color:#dc2626;">Gagal memuat daftar pendaftar.</td></tr>';
+        })
+        .getDaftarPendaftarPPDB();
+    }
+
+    function filterTable() {
+      const q = document.getElementById('searchBox').value.toLowerCase().trim();
+      if (!q) {
+        renderTable(allPendaftar);
+        return;
+      }
+      const filtered = allPendaftar.filter(item =>
+        (item.nama || '').toLowerCase().includes(q) ||
+        (item.nisn || '').toLowerCase().includes(q) ||
+        (item.noDaftar || '').toLowerCase().includes(q) ||
+        (item.asalSekolah || '').toLowerCase().includes(q)
+      );
+      renderTable(filtered);
+    }
+
+    function renderTable(rows) {
+      const tbody = document.getElementById('pendaftarBody');
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="11" style="text-align:center;color:#64748b;">Belum ada data pendaftar masuk.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = rows.map((r, idx) => {
+        const regNo = extractRegNo(r);
+        const isVerified = (r.status || '').toLowerCase().includes('terverifikasi') || (r.status || '').toLowerCase().includes('diterima');
+        const badgeClass = isVerified ? 'badge-ok' : 'badge-wait';
+        const ortu = [r.namaAyah, r.namaIbu].filter(Boolean).join(' / ') || '-';
+        const berkasHtml = [
+          `<span class="doc-pill ${r.linkIjazah ? '' : 'missing'}">Ijazah</span>`,
+          `<span class="doc-pill ${r.linkKk ? '' : 'missing'}">KK</span>`,
+          `<span class="doc-pill ${r.linkKtpOrtu ? '' : 'missing'}">KTP</span>`
+        ].join('');
+
+        return `
+          <tr>
+            <td>${idx + 1}</td>
+            <td><strong>${escapeHtml(regNo)}</strong></td>
+            <td>${escapeHtml(r.nama)}</td>
+            <td>${escapeHtml(r.nisn)}</td>
+            <td>${r.jk === 'Laki-laki' ? 'L' : (r.jk === 'Perempuan' ? 'P' : '-')}</td>
+            <td>${escapeHtml(r.asalSekolah)}</td>
+            <td>${escapeHtml(r.jalur)}</td>
+            <td>${escapeHtml(ortu)}</td>
+            <td>${berkasHtml}</td>
+            <td><span class="badge ${badgeClass}">${escapeHtml(r.status)}</span></td>
+            <td><button type="button" class="btn-print-sm" onclick="bukaCetakDariTabel('${escapeHtml(regNo)}')">🖨 Cetak</button></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&')
+        .replace(/</g, '<')
+        .replace(/>/g, '>')
+        .replace(/"/g, '"');
+    }
+  </script>
+</body>
+</html>

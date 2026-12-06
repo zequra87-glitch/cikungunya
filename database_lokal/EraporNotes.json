@@ -1,0 +1,93 @@
+[
+  {
+    "id": "e47eb03d-74f3-43b6-a7d2-42e7e0eff5f4",
+    "academicYear": "2026/2027",
+    "semester": "Ganjil",
+    "classId": "ce7aec23-d735-41be-a620-572c6325f539",
+    "studentId": "fae23073-eee1-41d9-b219-68d85035c2e9",
+    "homeroomNote": "",
+    "extracurricularJson": "",
+    "promotionStatus": "",
+    "updatedBy": "a3f0610e-bac8-4d82-a965-69fd7647e5fc",
+    "createdAt": "2026-12-02 7:44:41",
+    "updatedAt": "2026-12-02 7:44:41"
+  },
+  {
+    "id": "701c3b77-407d-4d0f-9a17-cd3b0330bc21",
+    "academicYear": "2026/2027",
+    "semester": "Ganjil",
+    "classId": "ce7aec23-d735-41be-a620-572c6325f539",
+    "studentId": "d0851a12-b7bd-45a5-99a8-7b0beb8fb492",
+    "homeroomNote": "",
+    "extracurricularJson": "",
+    "promotionStatus": "",
+    "updatedBy": "a3f0610e-bac8-4d82-a965-69fd7647e5fc",
+    "createdAt": "2026-12-02 7:44:43",
+    "updatedAt": "2026-12-02 7:44:43"
+  },
+  {
+    "id": "b8025480-f285-47f5-8cc6-77df562566ec",
+    "academicYear": "2026/2027",
+    "semester": "Ganjil",
+    "classId": "ce7aec23-d735-41be-a620-572c6325f539",
+    "studentId": "1a8a4afa-5a0b-46b5-9d4f-ea1f4c02ee34",
+    "homeroomNote": "",
+    "extracurricularJson": "",
+    "promotionStatus": "",
+    "updatedBy": "a3f0610e-bac8-4d82-a965-69fd7647e5fc",
+    "createdAt": "2026-12-02 7:44:46",
+    "updatedAt": "2026-12-02 7:44:46"
+  },
+  {
+    "id": "4a2920a3-a10d-49d3-9ca8-42353e34bca0",
+    "academicYear": "2026/2027",
+    "semester": "Ganjil",
+    "classId": "ce7aec23-d735-41be-a620-572c6325f539",
+    "studentId": "c0269cef-6692-4a5a-8bb3-93ff1106dd48",
+    "homeroomNote": "",
+    "extracurricularJson": "",
+    "promotionStatus": "",
+    "updatedBy": "a3f0610e-bac8-4d82-a965-69fd7647e5fc",
+    "createdAt": "2026-12-02 7:44:49",
+    "updatedAt": "2026-12-02 7:44:49"
+  },
+  {
+    "id": "e7e6bcb8-091e-400b-a1e4-7c77a97ae00e",
+    "academicYear": "2026/2027",
+    "semester": "Ganjil",
+    "classId": "ce7aec23-d735-41be-a620-572c6325f539",
+    "studentId": "bc2e7439-c560-40f2-bf7c-7aa4c56277fc",
+    "homeroomNote": "",
+    "extracurricularJson": "",
+    "promotionStatus": "",
+    "updatedBy": "a3f0610e-bac8-4d82-a965-69fd7647e5fc",
+    "createdAt": "2026-12-02 7:44:52",
+    "updatedAt": "2026-12-02 7:44:52"
+  },
+  {
+    "id": "ab0e519d-342c-4b50-94aa-8e8d18ad8a5b",
+    "academicYear": "2026/2027",
+    "semester": "Ganjil",
+    "classId": "ce7aec23-d735-41be-a620-572c6325f539",
+    "studentId": "fd35ea97-f9d6-4fec-9465-22f1d9223b5d",
+    "homeroomNote": "",
+    "extracurricularJson": "",
+    "promotionStatus": "",
+    "updatedBy": "a3f0610e-bac8-4d82-a965-69fd7647e5fc",
+    "createdAt": "2026-12-02 7:44:54",
+    "updatedAt": "2026-12-02 7:44:54"
+  },
+  {
+    "id": "8bee400f-7321-42e5-abb3-5b24bbe09597",
+    "academicYear": "2026/2027",
+    "semester": "Ganjil",
+    "classId": "ce7aec23-d735-41be-a620-572c6325f539",
+    "studentId": "43c974d3-cb3c-456e-9997-77652b3f68ee",
+    "homeroomNote": "",
+    "extracurricularJson": "",
+    "promotionStatus": "",
+    "updatedBy": "a3f0610e-bac8-4d82-a965-69fd7647e5fc",
+    "createdAt": "2026-12-02 7:44:56",
+    "updatedAt": "2026-12-02 7:44:56"
+  }
+]

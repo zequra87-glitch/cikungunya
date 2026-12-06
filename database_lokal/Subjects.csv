@@ -1,0 +1,14 @@
+﻿id,name,code,group,sortOrder,description,status,createdAt,updatedAt
+e2f17ceb-2fda-48d0-a5b8-20a587f96d0e,Ilmu Pengetahuan Sosial,IPS,A,,,active,2026-11-23 17:30:40,2026-11-23 17:30:40
+059f1b17-5e2f-4d61-b452-b635bd029b4c,Informatika,TIK,B,,,active,2026-11-23 17:31:04,2026-11-23 17:38:06
+76c59209-117a-4149-b247-b9bf774902e6,Ilmu Pengetahuan Alam,IPA,A,,,active,2026-11-23 17:31:49,2026-11-23 17:31:49
+74858178-072b-40d3-8a1c-ead1ae28a981,Matematika,Mtk,A,,,active,2026-11-23 17:32:17,2026-11-23 17:32:17
+3caa8929-c75b-40d9-a11c-a08b5f9ff79e,Bahasa Indonesia,B. Indo,A,,,active,2026-11-23 17:32:55,2026-11-23 17:32:55
+d5d4af09-fe48-4f5a-b546-757a64e9ee22,Bahasa Inggris,B. Ing,A,,,active,2026-11-23 17:33:27,2026-11-23 17:33:27
+3ecf3b61-6457-4acc-bc46-282d2914e85d,"Pendidikan Jasmani, Olahraga, dan Kesehatan",PJOK,B,,,active,2026-11-23 17:34:00,2026-11-23 17:34:00
+be8836cf-e435-48e4-aa77-6befa8bc2cd9,Pendidikan Agama Islam dan Budi Pekerti,PAI,A,,,active,2026-11-23 17:35:17,2026-11-23 17:35:30
+4dab3449-ad1a-44b5-a747-86e1f1a2bfa4,Pendidikan Agama Kristen dan Budi Pekerti,PAK,A,,,active,2026-11-23 17:35:50,2026-11-23 17:36:31
+0948cef9-c47a-4c80-818f-4b0540d30618,Pendidikan Agama Khatolik dan Budi Pekerti,PAKh,A,,,active,2026-11-23 17:36:12,2026-11-23 17:36:12
+ed4eb45d-5de8-4add-94b6-c394f5afd67d,Pendidikan Pancasila,PP,A,,,active,2026-11-23 17:36:58,2026-11-23 17:36:58
+fd53f05b-1ae3-43ba-887b-65e12574ff90,"Seni, Budaya, dan Prakarya",SBK,B,,,active,2026-11-23 17:37:36,2026-11-23 17:37:36
+fd36f80b-7534-4cf8-98cb-f8b932de740a,Muatan Lokal,Mulok,B,,,active,2026-11-23 17:38:28,2026-11-23 17:38:28
